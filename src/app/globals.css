@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+:root {
+    --felt: #0a1f14;
+    --glass: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --card-red: #dc2626;
+    --accent: #10b981;
+    --danger: #f43f5e;
+}
+
+@theme inline {
+    --color-background: var(--felt);
+    --color-foreground: #f0fdf4;
+    --color-accent: var(--accent);
+    --color-danger: var(--danger);
+    --font-sans: var(--font-inter);
+}
+
+body {
+    background: radial-gradient(
+        ellipse at 50% 30%,
+        #1a3a22 0%,
+        #0a1f14 60%,
+        #050d09 100%
+    );
+    background-attachment: fixed;
+    min-height: 100vh;
+    color: #f0fdf4;
+    font-family: var(--font-inter, sans-serif);
+}
+
+/* ── Glass utility ─────────────────────────────────────────────────── */
+
+.glass {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 1rem;
+}
+
+/* ── Card back pattern ─────────────────────────────────────────────── */
+
+.card-back {
+    background-color: #1b4d30;
+    background-image:
+        repeating-linear-gradient(
+            45deg,
+            rgba(255, 255, 255, 0.045) 0px,
+            rgba(255, 255, 255, 0.045) 1px,
+            transparent 1px,
+            transparent 10px
+        ),
+        repeating-linear-gradient(
+            -45deg,
+            rgba(255, 255, 255, 0.045) 0px,
+            rgba(255, 255, 255, 0.045) 1px,
+            transparent 1px,
+            transparent 10px
+        );
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+        inset 0 0 0 3px rgba(255, 255, 255, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* ── Keyframes ─────────────────────────────────────────────────────── */
+
+@keyframes bluff-pulse {
+    0%,
+    100% {
+        box-shadow:
+            0 0 0 0 rgba(244, 63, 94, 0.5),
+            0 0 12px rgba(244, 63, 94, 0.3);
+    }
+    50% {
+        box-shadow:
+            0 0 0 8px rgba(244, 63, 94, 0),
+            0 0 22px rgba(244, 63, 94, 0.55);
+    }
+}
+
+@keyframes glow-pulse {
+    0%,
+    100% {
+        box-shadow:
+            0 0 6px 1px rgba(16, 185, 129, 0.3),
+            0 0 0 1px rgba(16, 185, 129, 0.45);
+    }
+    50% {
+        box-shadow:
+            0 0 16px 4px rgba(16, 185, 129, 0.55),
+            0 0 0 1px rgba(16, 185, 129, 0.75);
+    }
+}
+
+@keyframes card-float {
+    0%,
+    100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+@keyframes card-shimmer {
+    0% {
+        background-position: -200% center;
+    }
+    100% {
+        background-position: 200% center;
+    }
+}
+
+/* ── Animation utility classes ─────────────────────────────────────── */
+
+.animate-bluff-pulse {
+    animation: bluff-pulse 1.5s ease-in-out infinite;
+}
+
+.animate-glow-pulse {
+    animation: glow-pulse 2s ease-in-out infinite;
+}
+
+.animate-card-float {
+    animation: card-float 3.5s ease-in-out infinite;
+}
+
+/* ── Reduced motion ────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
