@@ -512,13 +512,23 @@ function GameView({
         </div>
       )}
 
-      {/* ── Error toast ── */}
+      {/* ── Game error toast ── */}
       {error && (
         <div
           role="alert"
           className="absolute top-14 left-1/2 -translate-x-1/2 z-40 glass bg-rose-500/10 border-rose-500/30 px-4 py-2.5 rounded-xl text-rose-300 text-sm shadow-lg max-w-xs w-full text-center"
         >
           ⚠ {error}
+        </div>
+      )}
+
+      {/* ── RTK (video/audio) error toast ── */}
+      {rtkError && (
+        <div
+          role="alert"
+          className="absolute top-28 left-1/2 -translate-x-1/2 z-40 glass bg-amber-500/10 border-amber-500/30 px-4 py-2.5 rounded-xl text-amber-300 text-xs shadow-lg max-w-xs w-full text-center"
+        >
+          🎙 Video call unavailable: {rtkError}
         </div>
       )}
 
