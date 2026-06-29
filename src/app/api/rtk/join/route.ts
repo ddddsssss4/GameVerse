@@ -3,7 +3,14 @@ import { NextRequest, NextResponse } from "next/server";
 const CF_API = "https://api.cloudflare.com/client/v4";
 
 // In-memory fallback for local dev (single process, no KV needed).
-const devMeetingCache = new Map<string, string>();
+const globalForRTK = globalThis as unknown as {
+  devMeetingCache: Map<string, Promise<string>> | undefined;
+};
+const devMeetingCache =
+  globalForRTK.devMeetingCache ?? new Map<string, Promise<string>>();
+if (process.env.NODE_ENV !== "production") {
+  globalForRTK.devMeetingCache = devMeetingCache;
+}
 
 async function rtkPost(
   path: string,
@@ -93,18 +100,21 @@ export async function POST(req: NextRequest) {
 
     // Local dev fallback: in-memory Map (single process)
     if (!meetingId) {
-      if (devMeetingCache.has(roomId)) {
-        meetingId = devMeetingCache.get(roomId)!;
-      } else {
-        const meeting = await rtkPost(
+      if (!devMeetingCache.has(roomId)) {
+        const meetingPromise = rtkPost(
           `${appId}/meetings`,
           { title: `bluff-${roomId}` },
           apiToken,
           accountId,
-        );
-        meetingId = meeting.id as string;
-        devMeetingCache.set(roomId, meetingId);
+        )
+          .then((meeting) => meeting.id as string)
+          .catch((err) => {
+            devMeetingCache.delete(roomId);
+            throw err;
+          });
+        devMeetingCache.set(roomId, meetingPromise);
       }
+      meetingId = await devMeetingCache.get(roomId)!;
     }
 
     // ── 2. Add participant → get their auth token ───────────────────────────
@@ -114,7 +124,8 @@ export async function POST(req: NextRequest) {
         name: playerName,
         preset_name: presetName,
         // Stable ID prevents duplicate participants on page refresh
-        custom_participant_id: `${roomId}::${playerName}`,
+        // Append a UUID so multiple users with the SAME name in the same room don't collide
+        custom_participant_id: `${roomId}::${playerName}::${crypto.randomUUID()}`,
       },
       apiToken,
       accountId,

@@ -4,7 +4,7 @@
     "": {
       "name": "bluff",
       "dependencies": {
-        "@cloudflare/realtimekit": "^2.0.0",
+        "@cloudflare/realtimekit-react": "^2.0.0",
         "@opennextjs/cloudflare": "^1.19.9",
         "gsap": "^3.15.0",
         "next": "16.2.6",
@@ -181,6 +181,8 @@
     "@cloudflare/kv-asset-handler": ["@cloudflare/kv-asset-handler@0.5.0", "", {}, "sha512-jxQYkj8dSIzc0cD6cMMNdOc1UVjqSqu8BZdor5s8cGjW2I8BjODt/kWPVdY+u9zj3ms75Q5qaZgnxUad83+eAg=="],
 
     "@cloudflare/realtimekit": ["@cloudflare/realtimekit@2.0.0", "", { "dependencies": { "@protobuf-ts/runtime": "^2.7.0", "bowser": "^2.11.0", "sdp-transform": "^2.14.1", "uuid": "^8.3.2", "worker-timers": "7.0.60" } }, "sha512-z066fbMEqCsfaz5xDUsLphZt5uxydA1tv0BDZFAZxSWg90NGlmUJKZ0/byNQMkHQp0gpTWCYY/Ph5TODzYlZkw=="],
+
+    "@cloudflare/realtimekit-react": ["@cloudflare/realtimekit-react@2.0.0", "", { "dependencies": { "@cloudflare/realtimekit": "2.0.0" }, "peerDependencies": { "react": ">=16.8.6" } }, "sha512-PeM7OGgSqNwZiRD0PoKREL94+Mfb8eZOjxB3h1MhGaLJJk4Yy80uAmOEyf3GoZHBm+mOOPx1jRMuCpkAG9lLtg=="],
 
     "@cloudflare/unenv-preset": ["@cloudflare/unenv-preset@2.16.1", "", { "peerDependencies": { "unenv": "2.0.0-rc.24", "workerd": ">1.20260305.0 <2.0.0-0" }, "optionalPeers": ["workerd"] }, "sha512-ECxObrMfyTl5bhQf/lZCXwo5G6xX9IAUo+nDMKK4SZ8m4Jvvxp52vilxyySSWh2YTZz8+HQ07qGH/2rEom1vDw=="],
 
