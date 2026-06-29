@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useMemo, useEffect } from "react";
+import { RealtimeKitProvider, useRealtimeKitSelector } from "@cloudflare/realtimekit-react";
 import { useGameRoom } from "@/hooks/useGameRoom";
 import { useRTKRoom } from "@/hooks/useRTKRoom";
 import { PlayerHUD } from "@/components/PlayerHUD";
@@ -304,6 +305,28 @@ export default function GameClient({
   initialName,
   playerCount,
 }: GameClientProps) {
+  const { meeting, isReady, error: rtkError } = useRTKRoom(roomId, initialName);
+
+  return (
+    <RealtimeKitProvider value={meeting ?? undefined}>
+      <GameView
+        roomId={roomId}
+        initialName={initialName}
+        playerCount={playerCount}
+        rtkReady={isReady}
+        rtkError={rtkError}
+      />
+    </RealtimeKitProvider>
+  );
+}
+
+function GameView({
+  roomId,
+  initialName,
+  playerCount,
+  rtkReady,
+  rtkError,
+}: GameClientProps & { rtkReady: boolean; rtkError: string | null }) {
   const {
     gameState,
     myHand,
@@ -318,19 +341,20 @@ export default function GameClient({
   } = useGameRoom(roomId, initialName, playerCount);
 
   // RealtimeKit — video/audio for every player
-  const rtk = useRTKRoom(roomId, initialName);
+  const participants = useRealtimeKitSelector((m) => m.participants.joined);
+  const self = useRealtimeKitSelector((m) => m.self);
 
   // Match an RTK participant by name to a game player
   const rtkByName = useMemo(() => {
     const map = new Map<
       string,
-      typeof rtk.participants extends Map<string, infer V> ? V : never
+      typeof participants extends Map<string, infer V> ? V : never
     >();
-    for (const [, p] of rtk.participants) {
+    for (const [, p] of participants) {
       map.set(p.name, p);
     }
     return map;
-  }, [rtk.participants]);
+  }, [participants]);
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showClaimDialog, setShowClaimDialog] = useState(false);
@@ -611,9 +635,9 @@ export default function GameClient({
         <div className="shrink-0 pb-3 px-2">
           {myIndex !== -1 && gameState.players[myIndex] && (
             <div className="flex items-center justify-center gap-3 mb-2">
-              {rtk.self ? (
+              {self ? (
                 <PlayerVideoTile
-                  participant={rtk.self}
+                  participant={self}
                   isCurrentTurn={isMyTurn}
                   isMe
                   cardCount={gameState.players[myIndex].cardCount}
@@ -627,13 +651,13 @@ export default function GameClient({
               )}
 
               {/* Mic / Camera toggle buttons */}
-              {rtk.isReady && (
+              {rtkReady && (
                 <div className="flex gap-1.5">
                   <button
-                    onClick={rtk.toggleAudio}
-                    title={rtk.self?.audioEnabled ? "Mute" : "Unmute"}
+                    onClick={() => self?.audioEnabled ? self.disableAudio() : self?.enableAudio()}
+                    title={self?.audioEnabled ? "Mute" : "Unmute"}
                     aria-label={
-                      rtk.self?.audioEnabled
+                      self?.audioEnabled
                         ? "Mute microphone"
                         : "Unmute microphone"
                     }
@@ -644,17 +668,17 @@ export default function GameClient({
                       focus-visible:ring-offset-1 focus-visible:ring-offset-transparent
                     "
                   >
-                    {rtk.self?.audioEnabled ? "🎙" : "🔇"}
+                    {self?.audioEnabled ? "🎙" : "🔇"}
                   </button>
                   <button
-                    onClick={rtk.toggleVideo}
+                    onClick={() => self?.videoEnabled ? self.disableVideo() : self?.enableVideo()}
                     title={
-                      rtk.self?.videoEnabled
+                      self?.videoEnabled
                         ? "Turn off camera"
                         : "Turn on camera"
                     }
                     aria-label={
-                      rtk.self?.videoEnabled
+                      self?.videoEnabled
                         ? "Turn off camera"
                         : "Turn on camera"
                     }
@@ -665,7 +689,7 @@ export default function GameClient({
                       focus-visible:ring-offset-1 focus-visible:ring-offset-transparent
                     "
                   >
-                    {rtk.self?.videoEnabled ? "📹" : "📷"}
+                    {self?.videoEnabled ? "📹" : "📷"}
                   </button>
                 </div>
               )}
