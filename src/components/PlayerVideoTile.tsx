@@ -30,9 +30,16 @@ export function PlayerVideoTile({
     const el = videoRef.current;
     if (!el) return;
 
+    const tracks: MediaStreamTrack[] = [];
     if (participant.videoTrack && participant.videoEnabled) {
-      const stream = new MediaStream([participant.videoTrack]);
-      el.srcObject = stream;
+      tracks.push(participant.videoTrack);
+    }
+    if (participant.audioTrack && participant.audioEnabled) {
+      tracks.push(participant.audioTrack);
+    }
+
+    if (tracks.length > 0) {
+      el.srcObject = new MediaStream(tracks);
     } else {
       el.srcObject = null;
     }
@@ -40,7 +47,12 @@ export function PlayerVideoTile({
     return () => {
       if (el.srcObject) el.srcObject = null;
     };
-  }, [participant.videoTrack, participant.videoEnabled]);
+  }, [
+    participant.videoTrack,
+    participant.videoEnabled,
+    participant.audioTrack,
+    participant.audioEnabled,
+  ]);
 
   const sizeClasses =
     size === "sm" ? "w-24 h-16 text-xs" : "w-32 h-20 sm:w-36 sm:h-24 text-sm";
