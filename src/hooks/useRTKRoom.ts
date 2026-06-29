@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRealtimeKitClient } from "@cloudflare/realtimekit-react";
 import type RTKClient from "@cloudflare/realtimekit";
 
@@ -15,6 +15,8 @@ export function useRTKRoom(
   playerName: string,
 ): UseRTKRoomReturn {
   const [meeting, initMeeting] = useRealtimeKitClient();
+  // Keep a ref to the active meeting so the cleanup can call leave()
+  const meetingRef = useRef<RTKClient | null | undefined>(null);
   const [isReady, setIsReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,11 +54,14 @@ export function useRTKRoom(
           return;
         }
 
+        meetingRef.current = m;
+
         // 3. Join the meeting
         await m?.join();
 
         if (cancelled) {
           m?.leave();
+          meetingRef.current = null;
           return;
         }
 
@@ -75,9 +80,19 @@ export function useRTKRoom(
 
     return () => {
       cancelled = true;
+      // Leave the meeting so we don't leave ghost participants in Cloudflare
+      if (meetingRef.current) {
+        try {
+          meetingRef.current.leave();
+        } catch {
+          // ignore cleanup errors
+        }
+        meetingRef.current = null;
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomId, playerName]);
 
   return { meeting, isReady, error };
 }
+
