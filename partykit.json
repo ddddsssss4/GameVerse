@@ -1,0 +1,7 @@
+{
+  "name": "bluff",
+  "main": "party/game.ts",
+  "parties": {
+    "main": "party/game.ts"
+  }
+}
