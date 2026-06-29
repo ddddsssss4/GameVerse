@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { RTKParticipant, RTKSelf } from "@/hooks/useRTKRoom";
+import type { RTKParticipant, RTKSelf } from "@cloudflare/realtimekit-react";
 
 interface PlayerVideoTileProps {
   /** Either a remote participant or the local self */
