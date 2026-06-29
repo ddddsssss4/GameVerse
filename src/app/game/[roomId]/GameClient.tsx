@@ -341,20 +341,21 @@ function GameView({
   } = useGameRoom(roomId, initialName, playerCount);
 
   // RealtimeKit — video/audio for every player
-  const participants = useRealtimeKitSelector((m) => m.participants.joined);
+  // Spread into a new array so React detects reference changes when participants join/leave.
+  // (m.participants.joined is mutated in-place by the SDK, same ref = no re-render)
+  const participantList = useRealtimeKitSelector((m) =>
+    [...m.participants.joined.values()],
+  );
   const self = useRealtimeKitSelector((m) => m.self);
 
   // Match an RTK participant by name to a game player
   const rtkByName = useMemo(() => {
-    const map = new Map<
-      string,
-      typeof participants extends Map<string, infer V> ? V : never
-    >();
-    for (const [, p] of participants) {
+    const map = new Map<string, (typeof participantList)[number]>();
+    for (const p of participantList) {
       map.set(p.name, p);
     }
     return map;
-  }, [participants]);
+  }, [participantList]);
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showClaimDialog, setShowClaimDialog] = useState(false);
