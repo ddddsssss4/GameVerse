@@ -8,6 +8,8 @@ export interface CenterPileProps {
   lastPlay: LastPlay | null;
   canCallBluff: boolean;
   onCallBluff: () => void;
+  canPass?: boolean;
+  onPass?: () => void;
 }
 
 export function CenterPile({
@@ -15,6 +17,8 @@ export function CenterPile({
   lastPlay,
   canCallBluff,
   onCallBluff,
+  canPass = false,
+  onPass,
 }: CenterPileProps) {
   return (
     <div className="flex flex-col items-center gap-5" aria-label="Center pile">
@@ -88,21 +92,40 @@ export function CenterPile({
         </p>
       )}
 
-      {/* Call Bluff button — only rendered when the action is available */}
-      {canCallBluff && (
-        <button
-          onClick={onCallBluff}
-          className="btn-secondary text-[11px]"
-          style={{
-            borderColor: "rgba(255,255,255,0.4)",
-            color: "#ffffff",
-            padding: "0 28px",
-            width: "auto",
-          }}
-          aria-label="Call bluff on the last play"
-        >
-          Call Bluff
-        </button>
+      {/* Call Bluff + Pass buttons */}
+      {(canCallBluff || canPass) && (
+        <div className="flex items-center gap-3 mt-1">
+          {canCallBluff && (
+            <button
+              onClick={onCallBluff}
+              className="btn-secondary text-[11px]"
+              style={{
+                borderColor: "rgba(255,255,255,0.4)",
+                color: "#ffffff",
+                padding: "0 24px",
+                width: "auto",
+              }}
+              aria-label="Call bluff on the last play"
+            >
+              Call Bluff
+            </button>
+          )}
+          {canPass && onPass && (
+            <button
+              onClick={onPass}
+              className="btn-secondary text-[11px]"
+              style={{
+                borderColor: "rgba(255,255,255,0.2)",
+                color: "#6f6f6f",
+                padding: "0 24px",
+                width: "auto",
+              }}
+              aria-label="Pass your turn"
+            >
+              Pass
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

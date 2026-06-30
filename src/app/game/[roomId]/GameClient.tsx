@@ -287,11 +287,14 @@ function GameView({
     myId,
     lastBluffEvent,
     clearBluffEvent,
+    lastPileDiscardEvent,
+    clearPileDiscardEvent,
     isConnected,
     error,
     startGame,
     playCards,
     callBluff,
+    passPlay,
   } = useGameRoom(roomId, initialName, playerCount);
 
   const participantList = useRealtimeKitSelector((m) =>
@@ -310,6 +313,7 @@ function GameView({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showClaimDialog, setShowClaimDialog] = useState(false);
   const [removedToast, setRemovedToast] = useState<number | null>(null);
+  const [pileDiscardToast, setPileDiscardToast] = useState<number | null>(null);
 
   useEffect(() => {
     if (
@@ -322,6 +326,17 @@ function GameView({
       return () => clearTimeout(t);
     }
   }, [gameState?.status, gameState?.removedCardCount, removedToast]);
+
+  useEffect(() => {
+    if (lastPileDiscardEvent) {
+      setPileDiscardToast(lastPileDiscardEvent.count);
+      const t = setTimeout(() => {
+        setPileDiscardToast(null);
+        clearPileDiscardEvent();
+      }, 4000);
+      return () => clearTimeout(t);
+    }
+  }, [lastPileDiscardEvent, clearPileDiscardEvent]);
 
   const myIndex = useMemo(
     () => (gameState ? gameState.players.findIndex((p) => p.id === myId) : -1),
@@ -338,11 +353,23 @@ function GameView({
 
   const canCallBluff = useMemo(
     () =>
+      isMyTurn &&
       gameState?.status === "playing" &&
       myId !== null &&
       !!gameState?.lastPlay &&
       gameState.lastPlay.playerId !== myId,
-    [gameState, myId],
+    [gameState, myId, isMyTurn],
+  );
+
+  // Can pass: it's my turn, there's a lastPlay, and I'm not the one who played
+  const canPass = useMemo(
+    () =>
+      isMyTurn &&
+      gameState?.status === "playing" &&
+      myId !== null &&
+      !!gameState?.lastPlay &&
+      gameState.lastPlay.playerId !== myId,
+    [gameState, myId, isMyTurn],
   );
 
   const currentTurnPlayerId = useMemo(
@@ -452,6 +479,17 @@ function GameView({
         </div>
       )}
 
+      {/* ── Pile discarded toast ── */}
+      {pileDiscardToast !== null && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="absolute top-16 left-1/2 -translate-x-1/2 z-40 panel px-6 py-3 rounded-xl text-white text-[13px] max-w-xs w-full text-center"
+        >
+          ✦ {pileDiscardToast} card{pileDiscardToast !== 1 ? "s" : ""} discarded — everyone passed.
+        </div>
+      )}
+
       {/* ── Game error toast ── */}
       {error && (
         <div
@@ -530,9 +568,11 @@ function GameView({
               lastPlay={gameState.lastPlay}
               canCallBluff={canCallBluff}
               onCallBluff={callBluff}
+              canPass={canPass}
+              onPass={passPlay}
             />
 
-            {!canCallBluff && (
+            {!canCallBluff && !canPass && (
               <div className="h-16 flex items-center justify-center">
                 {isMyTurn && selectedIds.size > 0 && (
                   <button
@@ -546,9 +586,27 @@ function GameView({
 
                 {isMyTurn && selectedIds.size === 0 && (
                   <p className="text-[#6f6f6f] text-[11px] uppercase tracking-widest text-center">
-                    {gameState.lastPlay
-                      ? "Select cards to play"
-                      : "Select cards from hand"}
+                    Select cards from hand
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* When it's my turn and someone else played: show Play + Pass side by side */}
+            {canPass && (
+              <div className="flex items-center gap-3">
+                {selectedIds.size > 0 && (
+                  <button
+                    onClick={handlePlayCards}
+                    className="btn-primary"
+                    style={{ width: 'auto', padding: '0 24px' }}
+                  >
+                    Play {selectedIds.size}
+                  </button>
+                )}
+                {selectedIds.size === 0 && (
+                  <p className="text-[#6f6f6f] text-[11px] uppercase tracking-widest">
+                    Select cards to play
                   </p>
                 )}
               </div>
