@@ -26,28 +26,36 @@ export function useRTKRoom(
     let cancelled = false;
 
     async function init() {
+      console.log(`[RTK] ▶ init() — roomId=${roomId} playerName=${playerName}`);
       try {
         // 1. Get auth token from our API route
+        console.log("[RTK] 1/3 Fetching auth token from /api/rtk/join…");
         const res = await fetch("/api/rtk/join", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ roomId, playerName }),
         });
 
+        console.log(`[RTK] /api/rtk/join → HTTP ${res.status}`);
+
         if (!res.ok) {
-          const { error: e } = (await res.json()) as { error: string };
-          throw new Error(e ?? `HTTP ${res.status}`);
+          const body = await res.json() as { error: string };
+          console.error("[RTK] /api/rtk/join error body:", body);
+          throw new Error(body.error ?? `HTTP ${res.status}`);
         }
 
-        const { authToken } = (await res.json()) as { authToken: string };
+        const data = await res.json() as { authToken: string; meetingId?: string };
+        console.log("[RTK] Got authToken (first 12 chars):", data.authToken?.slice(0, 12), "meetingId:", data.meetingId);
 
         if (cancelled) return;
 
         // 2. Initialize the RealtimeKit Client
+        console.log("[RTK] 2/3 Calling initMeeting()…");
         const m = await initMeeting({
-          authToken,
+          authToken: data.authToken,
           defaults: { audio: true, video: false },
         });
+        console.log("[RTK] initMeeting() returned:", m ? "RTKClient instance" : "null/undefined");
 
         if (cancelled) {
           m?.leave();
@@ -57,7 +65,9 @@ export function useRTKRoom(
         meetingRef.current = m;
 
         // 3. Join the meeting
+        console.log("[RTK] 3/3 Calling m.join()…");
         await m?.join();
+        console.log("[RTK] ✅ join() complete — isReady = true");
 
         if (cancelled) {
           m?.leave();
@@ -68,7 +78,7 @@ export function useRTKRoom(
         setIsReady(true);
       } catch (err) {
         if (!cancelled) {
-          console.error("[useRTKRoom]", err);
+          console.error("[RTK] ❌ init() failed:", err);
           setError(
             err instanceof Error ? err.message : "Video call setup failed",
           );
