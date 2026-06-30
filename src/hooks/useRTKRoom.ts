@@ -46,7 +46,7 @@ export function useRTKRoom(
         // 2. Initialize the RealtimeKit Client
         const m = await initMeeting({
           authToken,
-          defaults: { audio: true, video: true },
+          defaults: { audio: true, video: false },
         });
 
         if (cancelled) {
