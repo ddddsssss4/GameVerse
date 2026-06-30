@@ -18,18 +18,25 @@ export interface BluffResolveEvent {
   pileCount: number;
 }
 
+export interface PileDiscardEvent {
+  count: number;
+}
+
 export interface UseGameRoomReturn {
   gameState: PublicGameState | null;
   myHand: Card[];
   myId: string | null;
   lastBluffEvent: BluffResolveEvent | null;
   clearBluffEvent: () => void;
+  lastPileDiscardEvent: PileDiscardEvent | null;
+  clearPileDiscardEvent: () => void;
   isConnected: boolean;
   error: string | null;
   join: (name: string) => void;
   startGame: (playerCount: number) => void;
   playCards: (cardIds: string[], claimedRank: Rank) => void;
   callBluff: () => void;
+  passPlay: () => void;
 }
 
 export function useGameRoom(
@@ -42,6 +49,8 @@ export function useGameRoom(
   const [myId, setMyId] = useState<string | null>(null);
   const [lastBluffEvent, setLastBluffEvent] =
     useState<BluffResolveEvent | null>(null);
+  const [lastPileDiscardEvent, setLastPileDiscardEvent] =
+    useState<PileDiscardEvent | null>(null);
   const [isConnected, setIsConnected] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -76,7 +85,10 @@ export function useGameRoom(
 
   const callBluff = useCallback(() => send({ action: "CALL_BLUFF" }), [send]);
 
+  const passPlay = useCallback(() => send({ action: "PASS" }), [send]);
+
   const clearBluffEvent = useCallback(() => setLastBluffEvent(null), []);
+  const clearPileDiscardEvent = useCallback(() => setLastPileDiscardEvent(null), []);
 
   useEffect(() => {
     const host = process.env.NEXT_PUBLIC_PARTYKIT_HOST ?? "localhost:1999";
@@ -127,6 +139,10 @@ export function useGameRoom(
             });
             break;
 
+          case "PILE_DISCARDED":
+            setLastPileDiscardEvent({ count: msg.count });
+            break;
+
           case "ERROR":
             setError(msg.message);
             break;
@@ -156,11 +172,14 @@ export function useGameRoom(
     myId,
     lastBluffEvent,
     clearBluffEvent,
+    lastPileDiscardEvent,
+    clearPileDiscardEvent,
     isConnected,
     error,
     join,
     startGame,
     playCards,
     callBluff,
+    passPlay,
   };
 }
