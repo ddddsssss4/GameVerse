@@ -19,8 +19,6 @@ interface GameClientProps {
 }
 
 // ── Seat distribution ─────────────────────────────────────────────────────────
-// Spread opponents around left / top / right of the table.
-// "me" is always at the bottom.
 
 interface SeatGroups {
   left: PublicPlayer[];
@@ -51,7 +49,6 @@ function distributeOpponents(opponents: PublicPlayer[]): SeatGroups {
       top: [opponents[1], opponents[2], opponents[3]],
       right: [opponents[4]],
     };
-  // 6+: one each side, rest across the top
   return {
     left: [opponents[0]],
     top: opponents.slice(1, n - 1),
@@ -69,25 +66,24 @@ function LoadingScreen({
   error: string | null;
 }) {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="glass p-8 text-center max-w-xs w-full">
+    <div className="min-h-screen flex items-center justify-center px-4 animate-fade-in">
+      <div className="panel p-8 text-center max-w-xs w-full">
         <div
-          className="text-4xl mb-5 inline-block"
-          style={{ animation: "card-float 2s ease-in-out infinite" }}
+          className="text-4xl mb-5 inline-block animate-card-float"
           aria-hidden="true"
         >
-          🃏
+          ♠
         </div>
-        <p className="text-white/60 text-sm mb-1">Joining room</p>
-        <p className="text-white/90 font-mono font-bold text-lg tracking-widest mb-4">
+        <p className="text-[#6f6f6f] text-[11px] uppercase tracking-[0.2em] mb-1">Joining room</p>
+        <p className="text-white font-mono font-bold text-lg tracking-widest mb-4">
           {roomId}
         </p>
         {error ? (
-          <p role="alert" className="text-rose-400 text-sm">
+          <p role="alert" className="text-[#f87171] text-sm">
             {error}
           </p>
         ) : (
-          <p className="text-white/25 text-xs">Connecting…</p>
+          <p className="text-[#454545] text-xs">Connecting…</p>
         )}
       </div>
     </div>
@@ -115,28 +111,28 @@ function WaitingScreen({
   const isHost = myIndex === 0;
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-14">
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-14 animate-fade-in">
       <div className="mb-10 text-center">
         <h1
-          className="text-5xl font-black tracking-widest text-white mb-2"
-          style={{ textShadow: "0 0 16px rgba(16,185,129,0.65)" }}
+          className="text-5xl font-bold text-white mb-2"
+          style={{ fontFamily: "var(--font-playfair, serif)", letterSpacing: "0.08em" }}
         >
           BLUFF
         </h1>
-        <p className="text-emerald-400/50 text-xs tracking-[0.3em] uppercase">
+        <p className="text-[#6f6f6f] text-[11px] tracking-[0.3em] uppercase">
           Room&nbsp;
-          <span className="font-mono font-bold text-emerald-400/75">
+          <span className="font-mono font-bold text-[#bebebe]">
             {roomId}
           </span>
         </p>
       </div>
 
-      <div className="glass p-6 w-full max-w-sm">
+      <div className="panel p-8 w-full max-w-sm">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-white/80 font-semibold text-sm uppercase tracking-wider">
+          <h2 className="text-[#bebebe] font-semibold text-[11px] uppercase tracking-widest">
             Players ({players.length}/{playerCount})
           </h2>
-          <span className="text-white/30 text-xs">
+          <span className="text-[#6f6f6f] text-[11px] uppercase tracking-wider">
             {players.length < playerCount
               ? `Waiting for ${playerCount - players.length} more…`
               : "Ready!"}
@@ -144,9 +140,9 @@ function WaitingScreen({
         </div>
 
         {/* Progress bar */}
-        <div className="w-full h-1 bg-white/10 rounded-full mb-5 overflow-hidden">
+        <div className="w-full h-1 bg-white/10 rounded-full mb-6 overflow-hidden">
           <div
-            className="h-full bg-emerald-500 rounded-full transition-all duration-500"
+            className="h-full bg-white rounded-full transition-all duration-500"
             style={{ width: `${(players.length / playerCount) * 100}%` }}
             role="progressbar"
             aria-valuenow={players.length}
@@ -154,26 +150,26 @@ function WaitingScreen({
           />
         </div>
 
-        <ul className="space-y-2 mb-6" aria-label="Players in lobby">
+        <ul className="space-y-3 mb-8" aria-label="Players in lobby">
           {players.map((p, i) => (
-            <li key={p.id} className="flex items-center gap-2.5">
+            <li key={p.id} className="flex items-center gap-3">
               <span
-                className={`w-2 h-2 rounded-full shrink-0 ${
-                  p.isConnected ? "bg-emerald-400" : "bg-white/20"
+                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                  p.isConnected ? "bg-white" : "bg-white/20"
                 }`}
                 aria-hidden="true"
               />
-              <span className="text-white/80 text-sm flex-1 truncate">
+              <span className="text-white text-[13px] flex-1 truncate">
                 {p.name}
               </span>
-              <div className="flex gap-1">
+              <div className="flex gap-2">
                 {i === 0 && (
-                  <span className="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded-full font-medium">
+                  <span className="text-[10px] uppercase tracking-wider bg-white/10 text-white px-2 py-1 rounded-sm font-medium">
                     Host
                   </span>
                 )}
                 {p.id === myId && (
-                  <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-full font-medium">
+                  <span className="text-[10px] uppercase tracking-wider bg-white text-black px-2 py-1 rounded-sm font-bold">
                     You
                   </span>
                 )}
@@ -187,10 +183,10 @@ function WaitingScreen({
           }).map((_, i) => (
             <li
               key={`empty-${i}`}
-              className="flex items-center gap-2.5 opacity-30"
+              className="flex items-center gap-3 opacity-40"
             >
-              <span className="w-2 h-2 rounded-full shrink-0 border border-white/30 border-dashed" />
-              <span className="text-white/40 text-sm italic">Empty seat</span>
+              <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-[#2b2b2b]" />
+              <span className="text-[#6f6f6f] text-[13px] italic">Empty seat</span>
             </li>
           ))}
         </ul>
@@ -199,29 +195,22 @@ function WaitingScreen({
           <button
             onClick={onStart}
             disabled={!canStart}
-            className="
-              w-full bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700
-              disabled:bg-white/8 disabled:cursor-not-allowed disabled:text-white/30
-              text-white font-semibold py-2.5 rounded-xl
-              transition
-              focus-visible:ring-2 focus-visible:ring-emerald-400
-              focus-visible:ring-offset-2 focus-visible:ring-offset-transparent
-            "
+            className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {canStart
               ? `Start with ${players.length} player${players.length !== 1 ? "s" : ""}`
               : `Need at least 2 players (${players.length}/2)`}
           </button>
         ) : (
-          <p className="text-center text-white/35 text-sm py-1">
+          <p className="text-center text-[#6f6f6f] text-[11px] uppercase tracking-widest py-1">
             Waiting for host to start…
           </p>
         )}
       </div>
 
-      <p className="mt-6 text-white/25 text-xs text-center">
+      <p className="mt-8 text-[#6f6f6f] text-[11px] uppercase tracking-widest text-center">
         Share room code:{" "}
-        <span className="font-mono font-bold text-white/45 tracking-widest">
+        <span className="font-mono font-bold text-[#bebebe] ml-2">
           {roomId}
         </span>
       </p>
@@ -239,61 +228,26 @@ function FinishedScreen({
   iWon: boolean;
 }) {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12">
-      <div className="glass p-10 text-center max-w-sm w-full">
-        <div className="text-6xl mb-5" aria-hidden="true">
-          {iWon ? "🏆" : "🎴"}
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 animate-fade-in">
+      <div className="panel p-10 text-center max-w-sm w-full">
+        <div className="text-6xl mb-6" aria-hidden="true">
+          {iWon ? "♠" : "♦"}
         </div>
-        <h1 className="text-3xl font-black text-white mb-2">
-          {iWon ? "You Win!" : `${winner ?? "Someone"} Wins!`}
+        <h1 
+          className="text-3xl text-white mb-3"
+          style={{ fontFamily: "var(--font-playfair, serif)" }}
+        >
+          {iWon ? "You Win." : `${winner ?? "Someone"} Wins.`}
         </h1>
-        <p className="text-white/45 mb-8 text-sm">
+        <p className="text-[#6f6f6f] mb-8 text-[13px]">
           {iWon
             ? "Your poker face is unbeatable."
-            : "Better luck next time — maybe bluff harder."}
+            : "Better luck next time. Trust no one."}
         </p>
-        <a
-          href="/"
-          className="
-            block w-full bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700
-            text-white font-semibold py-2.5 rounded-xl transition text-center
-            focus-visible:ring-2 focus-visible:ring-emerald-400
-            focus-visible:ring-offset-2 focus-visible:ring-offset-transparent
-          "
-        >
+        <a href="/" className="btn-primary" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
           Play Again
         </a>
       </div>
-    </div>
-  );
-}
-
-// ── Side column of player HUDs (left or right of the table) ──────────────────
-
-function SideColumn({
-  players,
-  currentTurnId,
-  side,
-}: {
-  players: PublicPlayer[];
-  currentTurnId: string | undefined;
-  side: "left" | "right";
-}) {
-  if (players.length === 0) return null;
-  return (
-    <div
-      className={`flex flex-col gap-2 justify-center ${
-        side === "left" ? "items-end" : "items-start"
-      }`}
-    >
-      {players.map((p) => (
-        <PlayerHUD
-          key={p.id}
-          player={p}
-          isCurrentTurn={currentTurnId === p.id}
-          isMe={false}
-        />
-      ))}
     </div>
   );
 }
@@ -340,15 +294,11 @@ function GameView({
     callBluff,
   } = useGameRoom(roomId, initialName, playerCount);
 
-  // RealtimeKit — video/audio for every player
-  // Spread into a new array so React detects reference changes when participants join/leave.
-  // (m.participants.joined is mutated in-place by the SDK, same ref = no re-render)
   const participantList = useRealtimeKitSelector((m) =>
     [...m.participants.joined.values()],
   );
   const self = useRealtimeKitSelector((m) => m.self);
 
-  // Match an RTK participant by name to a game player
   const rtkByName = useMemo(() => {
     const map = new Map<string, (typeof participantList)[number]>();
     for (const p of participantList) {
@@ -359,10 +309,8 @@ function GameView({
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showClaimDialog, setShowClaimDialog] = useState(false);
-  // Toast shown when cards were silently removed to balance the deck
   const [removedToast, setRemovedToast] = useState<number | null>(null);
 
-  // Show the "cards removed" toast once when the game starts
   useEffect(() => {
     if (
       gameState?.status === "playing" &&
@@ -375,7 +323,6 @@ function GameView({
     }
   }, [gameState?.status, gameState?.removedCardCount, removedToast]);
 
-  // Derived values
   const myIndex = useMemo(
     () => (gameState ? gameState.players.findIndex((p) => p.id === myId) : -1),
     [gameState, myId],
@@ -389,7 +336,6 @@ function GameView({
     [gameState, myIndex],
   );
 
-  // Any player (except the one who just played) can call bluff at any time
   const canCallBluff = useMemo(
     () =>
       gameState?.status === "playing" &&
@@ -404,7 +350,6 @@ function GameView({
     [gameState],
   );
 
-  // Opponents in seat order, split into zones
   const opponents = useMemo(
     () => gameState?.players.filter((p) => p.id !== myId) ?? [],
     [gameState, myId],
@@ -415,7 +360,6 @@ function GameView({
     [opponents],
   );
 
-  // Handlers
   const handleToggleCard = useCallback((id: string) => {
     setSelectedIds((prev) => {
       const next = new Set(prev);
@@ -443,15 +387,11 @@ function GameView({
     setShowClaimDialog(false);
   }, []);
 
-  // ── Render states ──
-
   if (!gameState) {
     return <LoadingScreen roomId={roomId} error={error} />;
   }
 
   if (gameState.status === "waiting") {
-    // Use expectedPlayers from server state — this is correct for both
-    // the creator (who set it) and joiners (who receive it via broadcast).
     const expectedFromServer = gameState.expectedPlayers ?? playerCount;
     return (
       <WaitingScreen
@@ -477,26 +417,25 @@ function GameView({
     );
   }
 
-  // ── Playing state ──
   const currentPlayer = gameState.players[gameState.currentPlayerIndex];
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-hidden">
+    <div className="min-h-screen flex flex-col relative overflow-hidden animate-fade-in">
       {/* ── Header ── */}
-      <header className="flex items-center justify-between px-4 py-2.5 border-b border-white/5 shrink-0">
-        <span className="text-white/40 text-xs font-mono tracking-widest">
+      <header className="flex items-center justify-between px-6 py-4 border-b border-white/5 shrink-0">
+        <span className="text-[#6f6f6f] text-[11px] font-mono tracking-widest uppercase">
           {roomId}
         </span>
-        <span className="text-xs font-medium">
+        <span className="text-[11px] font-medium tracking-widest uppercase">
           {isMyTurn ? (
-            <span className="text-emerald-400 animate-pulse">Your turn ▶</span>
+            <span className="text-white animate-pulse">Your Turn</span>
           ) : (
-            <span className="text-white/40">
-              {currentPlayer?.name ?? "?"}&apos;s turn
+            <span className="text-[#6f6f6f]">
+              {currentPlayer?.name ?? "?"}&apos;s Turn
             </span>
           )}
         </span>
-        <span className="text-white/30 text-xs">
+        <span className="text-[#454545] text-[11px] tracking-widest uppercase">
           {gameState.players.length} players
         </span>
       </header>
@@ -506,10 +445,10 @@ function GameView({
         <div
           role="status"
           aria-live="polite"
-          className="absolute top-14 left-1/2 -translate-x-1/2 z-40 glass border-amber-500/30 bg-amber-500/10 px-4 py-2.5 rounded-xl text-amber-300 text-xs shadow-lg max-w-xs w-full text-center"
+          className="absolute top-16 left-1/2 -translate-x-1/2 z-40 panel px-6 py-3 rounded-xl text-white text-[13px] max-w-xs w-full text-center"
         >
-          🃏 {removedToast} card{removedToast !== 1 ? "s were" : " was"} quietly
-          removed to balance the deck between players.
+          ♠ {removedToast} card{removedToast !== 1 ? "s were" : " was"} quietly
+          removed to balance the deck.
         </div>
       )}
 
@@ -517,19 +456,19 @@ function GameView({
       {error && (
         <div
           role="alert"
-          className="absolute top-14 left-1/2 -translate-x-1/2 z-40 glass bg-rose-500/10 border-rose-500/30 px-4 py-2.5 rounded-xl text-rose-300 text-sm shadow-lg max-w-xs w-full text-center"
+          className="absolute top-16 left-1/2 -translate-x-1/2 z-40 panel border-[#f87171] px-6 py-3 rounded-xl text-[#f87171] text-[13px] max-w-xs w-full text-center"
         >
           ⚠ {error}
         </div>
       )}
 
-      {/* ── RTK (video/audio) error toast ── */}
+      {/* ── RTK error toast ── */}
       {rtkError && (
         <div
           role="alert"
-          className="absolute top-28 left-1/2 -translate-x-1/2 z-40 glass bg-amber-500/10 border-amber-500/30 px-4 py-2.5 rounded-xl text-amber-300 text-xs shadow-lg max-w-xs w-full text-center"
+          className="absolute top-32 left-1/2 -translate-x-1/2 z-40 panel px-6 py-3 rounded-xl text-[#bebebe] text-[13px] max-w-xs w-full text-center"
         >
-          🎙 Video call unavailable: {rtkError}
+          Mic/Cam unavailable: {rtkError}
         </div>
       )}
 
@@ -537,7 +476,7 @@ function GameView({
       <main className="flex-1 flex flex-col min-h-0">
         {/* Top opponents row */}
         {top.length > 0 && (
-          <div className="flex justify-center gap-3 px-4 pt-4 pb-2">
+          <div className="flex justify-center gap-4 px-6 pt-6 pb-2">
             {top.map((p) => {
               const rtkP = rtkByName.get(p.name);
               return rtkP ? (
@@ -560,9 +499,9 @@ function GameView({
         )}
 
         {/* Middle row: left · center pile · right */}
-        <div className="flex-1 flex items-center gap-3 px-3 py-2 min-h-0">
-          {/* Left column — show video tiles if RTK is ready, else plain HUDs */}
-          <div className="w-28 shrink-0 flex flex-col gap-2 items-end">
+        <div className="flex-1 flex items-center justify-between px-6 py-4 min-h-0">
+          {/* Left column */}
+          <div className="w-32 shrink-0 flex flex-col gap-4 items-end">
             {left.map((p) => {
               const rtkP = rtkByName.get(p.name);
               return rtkP ? (
@@ -585,7 +524,7 @@ function GameView({
           </div>
 
           {/* Center pile + actions */}
-          <div className="flex-1 flex flex-col items-center gap-3">
+          <div className="flex-1 flex flex-col items-center justify-center gap-4">
             <CenterPile
               count={gameState.centerPileCount}
               lastPlay={gameState.lastPlay}
@@ -593,33 +532,31 @@ function GameView({
               onCallBluff={callBluff}
             />
 
-            {isMyTurn && selectedIds.size > 0 && (
-              <button
-                onClick={handlePlayCards}
-                className="
-                  bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700
-                  text-white font-bold px-8 py-3 rounded-xl
-                  shadow-lg shadow-emerald-500/20 transition
-                  focus-visible:ring-2 focus-visible:ring-emerald-400
-                  focus-visible:ring-offset-2 focus-visible:ring-offset-transparent
-                "
-              >
-                Play {selectedIds.size} card{selectedIds.size !== 1 ? "s" : ""}{" "}
-                →
-              </button>
-            )}
+            {!canCallBluff && (
+              <div className="h-16 flex items-center justify-center">
+                {isMyTurn && selectedIds.size > 0 && (
+                  <button
+                    onClick={handlePlayCards}
+                    className="btn-primary"
+                    style={{ width: 'auto', padding: '0 32px' }}
+                  >
+                    Play {selectedIds.size} Card{selectedIds.size !== 1 ? "s" : ""}
+                  </button>
+                )}
 
-            {isMyTurn && selectedIds.size === 0 && (
-              <p className="text-white/30 text-xs text-center">
-                {gameState.lastPlay
-                  ? "Select cards to play"
-                  : "Select cards from your hand to play"}
-              </p>
+                {isMyTurn && selectedIds.size === 0 && (
+                  <p className="text-[#6f6f6f] text-[11px] uppercase tracking-widest text-center">
+                    {gameState.lastPlay
+                      ? "Select cards to play"
+                      : "Select cards from hand"}
+                  </p>
+                )}
+              </div>
             )}
           </div>
 
           {/* Right column */}
-          <div className="w-28 shrink-0 flex flex-col gap-2 items-start">
+          <div className="w-32 shrink-0 flex flex-col gap-4 items-start">
             {right.map((p) => {
               const rtkP = rtkByName.get(p.name);
               return rtkP ? (
@@ -642,68 +579,57 @@ function GameView({
           </div>
         </div>
 
-        {/* Bottom: my video tile (or HUD fallback) + mic/cam controls + hand */}
-        <div className="shrink-0 pb-3 px-2">
+        {/* Bottom: my video tile (or HUD fallback) + controls + hand */}
+        <div className="shrink-0 pb-6 px-4">
           {myIndex !== -1 && gameState.players[myIndex] && (
-            <div className="flex items-center justify-center gap-3 mb-2">
-              {self ? (
-                <PlayerVideoTile
-                  participant={self}
-                  isCurrentTurn={isMyTurn}
-                  isMe
-                  cardCount={gameState.players[myIndex].cardCount}
-                />
-              ) : (
-                <PlayerHUD
-                  player={gameState.players[myIndex]}
-                  isCurrentTurn={isMyTurn}
-                  isMe
-                />
-              )}
+            <div className="grid grid-cols-3 items-center mb-6">
+              <div /> {/* Empty left column for balance */}
+              
+              <div className="flex justify-center">
+                {self ? (
+                  <PlayerVideoTile
+                    participant={self}
+                    isCurrentTurn={isMyTurn}
+                    isMe
+                    cardCount={gameState.players[myIndex].cardCount}
+                  />
+                ) : (
+                  <PlayerHUD
+                    player={gameState.players[myIndex]}
+                    isCurrentTurn={isMyTurn}
+                    isMe
+                  />
+                )}
+              </div>
 
-              {/* Mic / Camera toggle buttons */}
-              {rtkReady && (
-                <div className="flex gap-1.5">
+              <div className="flex justify-start pl-6">
+                {rtkReady && (
+                  <div className="flex gap-2">
                   <button
                     onClick={() => self?.audioEnabled ? self.disableAudio() : self?.enableAudio()}
                     title={self?.audioEnabled ? "Mute" : "Unmute"}
-                    aria-label={
-                      self?.audioEnabled
-                        ? "Mute microphone"
-                        : "Unmute microphone"
-                    }
-                    className="
-                      w-9 h-9 rounded-full glass flex items-center justify-center
-                      text-sm transition hover:bg-white/10
-                      focus-visible:ring-2 focus-visible:ring-emerald-400
-                      focus-visible:ring-offset-1 focus-visible:ring-offset-transparent
-                    "
+                    className="w-10 h-10 rounded-full panel flex items-center justify-center transition hover:bg-white/10"
                   >
-                    {self?.audioEnabled ? "🎙" : "🔇"}
+                    {self?.audioEnabled ? (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                    ) : (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="2" x2="22" y1="2" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                    )}
                   </button>
                   <button
                     onClick={() => self?.videoEnabled ? self.disableVideo() : self?.enableVideo()}
-                    title={
-                      self?.videoEnabled
-                        ? "Turn off camera"
-                        : "Turn on camera"
-                    }
-                    aria-label={
-                      self?.videoEnabled
-                        ? "Turn off camera"
-                        : "Turn on camera"
-                    }
-                    className="
-                      w-9 h-9 rounded-full glass flex items-center justify-center
-                      text-sm transition hover:bg-white/10
-                      focus-visible:ring-2 focus-visible:ring-emerald-400
-                      focus-visible:ring-offset-1 focus-visible:ring-offset-transparent
-                    "
+                    title={self?.videoEnabled ? "Turn off camera" : "Turn on camera"}
+                    className="w-10 h-10 rounded-full panel flex items-center justify-center transition hover:bg-white/10"
                   >
-                    {self?.videoEnabled ? "📹" : "📷"}
+                    {self?.videoEnabled ? (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                    ) : (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="2" x2="22" y1="2" y2="22"/><path d="M7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16"/><path d="M9.5 4h5L17 7h3a2 2 0 0 1 2 2v7.5"/></svg>
+                    )}
                   </button>
                 </div>
               )}
+              </div>
             </div>
           )}
           <PlayerHand
@@ -715,18 +641,13 @@ function GameView({
         </div>
       </main>
 
-      {/* ── Connection indicator ── */}
       {!isConnected && (
-        <div className="fixed bottom-4 left-4 flex items-center gap-2 glass px-3 py-1.5 text-xs text-rose-300 z-30">
-          <span
-            className="w-1.5 h-1.5 rounded-full bg-rose-400"
-            aria-hidden="true"
-          />
-          Reconnecting…
+        <div className="fixed bottom-6 left-6 flex items-center gap-3 panel px-4 py-2 text-[11px] uppercase tracking-widest text-[#f87171] z-30">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#f87171] animate-pulse" />
+          Reconnecting
         </div>
       )}
 
-      {/* ── Modals ── */}
       {showClaimDialog && (
         <ClaimDialog
           selectedCount={selectedIds.size}
