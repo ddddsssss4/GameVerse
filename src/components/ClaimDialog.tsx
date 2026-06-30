@@ -50,8 +50,8 @@ export function ClaimDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "rgba(0, 0, 0, 0.72)", backdropFilter: "blur(8px)" }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in"
+      style={{ background: "rgba(0, 0, 0, 0.85)", backdropFilter: "blur(12px)" }}
     >
       {/* Backdrop click */}
       <div className="absolute inset-0" onClick={onCancel} aria-hidden="true" />
@@ -62,32 +62,31 @@ export function ClaimDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="claim-dialog-title"
-        className="relative glass p-6 w-full max-w-xs"
+        className="relative panel p-8 w-full max-w-[340px]"
       >
         <h2
           id="claim-dialog-title"
-          className="text-white font-bold text-lg text-center mb-0.5"
+          className="text-white font-bold text-lg text-center mb-1 font-mono tracking-widest uppercase"
         >
-          Playing {selectedCount} card{selectedCount !== 1 ? "s" : ""}
+          {selectedCount} Card{selectedCount !== 1 ? "s" : ""}
         </h2>
-        <p className="text-white/45 text-sm text-center mb-5">
+        <p className="text-[#6f6f6f] text-[11px] uppercase tracking-widest text-center mb-6">
           What rank do you claim?
         </p>
 
         {/* Rank grid — 5 columns (2 rows of 5 + last row of 3) */}
-        <div className="grid grid-cols-5 gap-2 mb-4">
+        <div className="grid grid-cols-5 gap-2.5 mb-6">
           {ALL_RANKS.map((rank) => (
             <button
               key={rank}
               onClick={() => onConfirm(rank)}
               className="
-                py-2.5 rounded-lg font-bold text-sm text-white/75
-                bg-white/5 border border-white/10
-                hover:bg-emerald-500/22 hover:border-emerald-400/55 hover:text-white
-                active:bg-emerald-500/35
-                transition-colors duration-100
-                focus-visible:ring-2 focus-visible:ring-emerald-400
-                focus-visible:ring-offset-2 focus-visible:ring-offset-transparent
+                py-3 rounded-lg font-bold text-sm text-[#bebebe]
+                bg-[rgba(255,255,255,0.03)] border border-[rgba(255,255,255,0.1)]
+                hover:bg-white hover:text-black hover:border-white
+                active:bg-[#e8e8e8]
+                transition-all duration-150
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0f0f]
               "
               aria-label={`Claim rank ${rank}`}
             >
@@ -99,11 +98,10 @@ export function ClaimDialog({
         <button
           onClick={onCancel}
           className="
-            w-full py-2 rounded-xl text-white/40 text-sm font-medium
-            hover:text-white/65 hover:bg-white/5
-            transition-colors duration-100
-            focus-visible:ring-2 focus-visible:ring-white/25
-            focus-visible:ring-offset-2 focus-visible:ring-offset-transparent
+            w-full py-3 rounded-xl text-[#6f6f6f] text-[11px] uppercase tracking-widest font-bold
+            hover:text-white hover:bg-[rgba(255,255,255,0.05)]
+            transition-colors duration-150
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0f0f]
           "
         >
           Cancel
