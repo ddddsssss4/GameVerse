@@ -74,17 +74,20 @@ export function Card({
     flexShrink: 0 as const,
   };
 
+  // The glassy effect the user loved: dark semi-transparent background with a blur filter
+  const glassClasses = "bg-[#0f0f0f]/60 backdrop-blur-md";
+
   // ── Face-down ──
   if (faceDown) {
     return (
       <div
-        className="rounded-lg shadow-[0_4px_16px_rgba(0,0,0,0.6)] border border-[rgba(255,255,255,0.15)] bg-[#0f0f0f] relative overflow-hidden flex items-center justify-center"
+        className={`rounded-lg shadow-[0_4px_16px_rgba(0,0,0,0.6)] border border-[rgba(255,255,255,0.15)] ${glassClasses} relative overflow-hidden flex items-center justify-center`}
         style={dimensionStyle}
         aria-hidden="true"
       >
         <div className="absolute inset-1 border border-white/5 rounded-md flex items-center justify-center">
            <span 
-              className="text-white/10" 
+              className="text-white/20" 
               style={{ 
                 fontFamily: "var(--font-playfair, serif)", 
                 fontSize: size === "sm" ? "16px" : size === "lg" ? "32px" : "24px" 
@@ -100,7 +103,6 @@ export function Card({
   if (!card) return null;
 
   const symbol = SUIT_SYMBOLS[card.suit];
-  // Dark luxury theme: deep dark cards. Red suits get crimson, black suits get pure white.
   const suitColor = isRedSuit(card.suit) ? "#c9184a" : "#ffffff";
 
   // ── Card face content ──
@@ -113,7 +115,7 @@ export function Card({
         aria-hidden="true"
       >
         <span className={`${s.rank} font-bold leading-tight font-mono`}>{card.rank}</span>
-        <span className={`${s.suitCorner} leading-tight`}>{symbol}</span>
+        <span className={`${s.suitCorner} leading-tight mt-0.5`}>{symbol}</span>
       </div>
 
       {/* Center suit */}
@@ -132,16 +134,16 @@ export function Card({
         aria-hidden="true"
       >
         <span className={`${s.rank} font-bold leading-tight font-mono`}>{card.rank}</span>
-        <span className={`${s.suitCorner} leading-tight`}>{symbol}</span>
+        <span className={`${s.suitCorner} leading-tight mt-0.5`}>{symbol}</span>
       </div>
     </>
   );
 
   const sharedClasses = `
-    bg-[#0f0f0f] border border-[rgba(255,255,255,0.15)] shadow-[0_4px_16px_rgba(0,0,0,0.6)] rounded-lg
+    ${glassClasses} border border-[rgba(255,255,255,0.15)] shadow-[0_4px_16px_rgba(0,0,0,0.6)] rounded-lg
     relative overflow-hidden select-none
     transition-all duration-200 ease-out
-    ${selected ? "-translate-y-4 ring-1 ring-white/60 shadow-[0_8px_32px_rgba(255,255,255,0.15)] bg-[#161616]" : ""}
+    ${selected ? "-translate-y-4 ring-1 ring-white/60 shadow-[0_8px_32px_rgba(255,255,255,0.25)] bg-[#161616]/80" : ""}
     ${disabled ? "opacity-60 cursor-not-allowed" : ""}
   `;
 
@@ -155,7 +157,7 @@ export function Card({
         className={`
           ${sharedClasses}
           cursor-pointer
-          hover:scale-[1.03] hover:bg-[#161616] hover:border-[rgba(255,255,255,0.25)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.8)]
+          hover:scale-[1.03] hover:border-[rgba(255,255,255,0.25)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.8)]
           focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#090909]
         `}
         style={dimensionStyle}
