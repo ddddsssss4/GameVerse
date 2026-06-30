@@ -35,6 +35,12 @@
 	"observability": {
 		"enabled": true
 	},
+	"kv_namespaces": [
+		{
+			"binding": "RTK_MEETINGS",
+			"id": "7c973dc8f712405989565a4c7e418d78"
+		}
+	],
 	"upload_source_maps": true
 	/**
 	 * Smart Placement
