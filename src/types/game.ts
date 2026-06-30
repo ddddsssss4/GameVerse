@@ -52,7 +52,8 @@ export type ClientMessage =
   | { action: "JOIN"; name: string; playerCount?: number }
   | { action: "START_GAME"; playerCount: number }
   | { action: "PLAY_CARDS"; cardIds: string[]; claimedRank: Rank }
-  | { action: "CALL_BLUFF" };
+  | { action: "CALL_BLUFF" }
+  | { action: "PASS" };
 
 // ─── Server → Client ──────────────────────────────────────────────────────────
 
@@ -71,4 +72,6 @@ export type ServerMessage =
       /** How many cards moved to the loser's hand */
       pileCount: number;
     }
-  | { type: "ERROR"; message: string };
+  | { type: "ERROR"; message: string }
+  /** Broadcast when all players pass and the center pile is discarded */
+  | { type: "PILE_DISCARDED"; count: number };
