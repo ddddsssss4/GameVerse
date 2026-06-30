@@ -1,4 +1,4 @@
-import type * as Party from "partykit/server";
+import { Server, routePartykitRequest, type Connection } from "partyserver";
 import type {
   Card,
   Rank,
@@ -75,12 +75,11 @@ function shuffle<T>(arr: T[]): T[] {
 
 // ─── PartyKit Server ──────────────────────────────────────────────────────────
 
-export default class GameRoom implements Party.Server {
-  readonly room: Party.Room;
+export class GameRoom extends Server {
   private state: ServerGameState;
 
-  constructor(room: Party.Room) {
-    this.room = room;
+  constructor(state: DurableObjectState, env: any) {
+    super(state, env);
     this.state = {
       status: "waiting",
       players: new Map(),
@@ -96,13 +95,13 @@ export default class GameRoom implements Party.Server {
 
   // ── Lifecycle ──────────────────────────────────────────────────────────────
 
-  onConnect(conn: Party.Connection) {
+  onConnect(conn: Connection) {
     // Send current public state to the newly connected client only.
     // They'll join formally via the JOIN message.
     this.sendTo(conn, { type: "GAME_STATE", state: this.getPublicState() });
   }
 
-  onClose(conn: Party.Connection) {
+  onClose(conn: Connection) {
     const player = this.state.players.get(conn.id);
     if (player) {
       player.isConnected = false;
@@ -110,37 +109,37 @@ export default class GameRoom implements Party.Server {
     }
   }
 
-  onMessage(raw: string, sender: Party.Connection) {
+  onMessage(conn: Connection, raw: string) {
     let msg: ClientMessage;
     try {
       msg = JSON.parse(raw) as ClientMessage;
     } catch {
-      this.sendError(sender, "Invalid JSON");
+      this.sendError(conn, "Invalid JSON");
       return;
     }
 
     switch (msg.action) {
       case "JOIN":
-        this.handleJoin(sender, msg.name, msg.playerCount);
+        this.handleJoin(conn, msg.name, msg.playerCount);
         break;
       case "START_GAME":
-        this.handleStartGame(sender, msg.playerCount ?? 6);
+        this.handleStartGame(conn, msg.playerCount ?? 6);
         break;
       case "PLAY_CARDS":
-        this.handlePlayCards(sender, msg.cardIds, msg.claimedRank);
+        this.handlePlayCards(conn, msg.cardIds, msg.claimedRank);
         break;
       case "CALL_BLUFF":
-        this.handleCallBluff(sender);
+        this.handleCallBluff(conn);
         break;
       default:
-        this.sendError(sender, "Unknown action");
+        this.sendError(conn, "Unknown action");
     }
   }
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
   private handleJoin(
-    conn: Party.Connection,
+    conn: Connection,
     rawName: string,
     playerCount?: number,
   ) {
@@ -176,7 +175,7 @@ export default class GameRoom implements Party.Server {
     this.broadcastState();
   }
 
-  private handleStartGame(conn: Party.Connection, playerCount: number) {
+  private handleStartGame(conn: Connection, playerCount: number) {
     if (this.state.status !== "waiting") {
       this.sendError(conn, "Game is already started");
       return;
@@ -223,7 +222,7 @@ export default class GameRoom implements Party.Server {
     // Then privately send each player their hand
     for (const playerId of this.state.playerOrder) {
       const player = this.state.players.get(playerId)!;
-      const playerConn = this.room.getConnection(playerId);
+      const playerConn = this.getConnection(playerId);
       if (playerConn) {
         this.sendHandTo(playerConn, player);
       }
@@ -231,7 +230,7 @@ export default class GameRoom implements Party.Server {
   }
 
   private handlePlayCards(
-    conn: Party.Connection,
+    conn: Connection,
     cardIds: string[],
     claimedRank: Rank,
   ) {
@@ -305,7 +304,7 @@ export default class GameRoom implements Party.Server {
     this.sendHandTo(conn, player);
   }
 
-  private handleCallBluff(conn: Party.Connection) {
+  private handleCallBluff(conn: Connection) {
     if (this.state.status !== "playing") {
       this.sendError(conn, "Game is not in progress");
       return;
@@ -360,7 +359,7 @@ export default class GameRoom implements Party.Server {
     this.broadcastState();
 
     // Send loser their updated hand privately
-    const loserConn = this.room.getConnection(loserId);
+    const loserConn = this.getConnection(loserId);
     if (loserConn) {
       this.sendHandTo(loserConn, loser);
     }
@@ -406,19 +405,28 @@ export default class GameRoom implements Party.Server {
     this.broadcast({ type: "GAME_STATE", state: this.getPublicState() });
   }
 
-  private sendHandTo(conn: Party.Connection, player: ServerPlayer) {
+  private sendHandTo(conn: Connection, player: ServerPlayer) {
     this.sendTo(conn, { type: "YOUR_HAND", cards: player.hand });
   }
 
-  private sendTo(conn: Party.Connection, msg: ServerMessage) {
+  private sendTo(conn: Connection, msg: ServerMessage) {
     conn.send(JSON.stringify(msg));
   }
 
   private broadcast(msg: ServerMessage) {
-    this.room.broadcast(JSON.stringify(msg));
+    super.broadcast(JSON.stringify(msg));
   }
 
-  private sendError(conn: Party.Connection, message: string) {
+  private sendError(conn: Connection, message: string) {
     this.sendTo(conn, { type: "ERROR", message });
   }
 }
+
+export default {
+  async fetch(request: Request, env: any): Promise<Response> {
+    return (
+      (await routePartykitRequest(request, env)) ||
+      new Response("Not Found", { status: 404 })
+    );
+  }
+};

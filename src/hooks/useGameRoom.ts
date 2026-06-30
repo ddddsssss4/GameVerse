@@ -83,7 +83,7 @@ export function useGameRoom(
 
     const socket = new PartySocket({
       host,
-      party: "main",
+      party: "game-room",
       room: roomId,
     });
     socketRef.current = socket;

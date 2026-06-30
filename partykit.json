@@ -1,7 +1,5 @@
 {
   "name": "bluff",
   "main": "party/game.ts",
-  "parties": {
-    "main": "party/game.ts"
-  }
+  "compatibilityDate": "2026-06-30"
 }
