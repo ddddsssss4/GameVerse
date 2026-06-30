@@ -1,6 +1,7 @@
 "use client";
 
 import type { LastPlay } from "@/types/game";
+import { Card } from "./Card";
 
 export interface CenterPileProps {
   count: number;
@@ -16,45 +17,49 @@ export function CenterPile({
   onCallBluff,
 }: CenterPileProps) {
   return (
-    <div className="flex flex-col items-center gap-3" aria-label="Center pile">
+    <div className="flex flex-col items-center gap-5" aria-label="Center pile">
       {/* Visual card stack */}
       {count === 0 ? (
         <div
-          className="w-18 h-25 rounded-xl border-2 border-dashed border-white/15 flex items-center justify-center"
+          className="w-[80px] h-[112px] rounded-xl border border-dashed border-[rgba(255,255,255,0.15)] flex items-center justify-center bg-[rgba(255,255,255,0.02)]"
           aria-label="Empty pile"
         >
-          <span className="text-white/20 text-[11px] text-center leading-tight px-1">
-            No
-            <br />
-            cards
+          <span className="text-[#454545] text-[11px] uppercase tracking-widest text-center leading-tight">
+            EMPTY
           </span>
         </div>
       ) : (
         <div
-          className="relative w-18 h-25"
+          className="relative w-[80px] h-[112px]"
           aria-label={`${count} cards in the pile`}
         >
           {/* Bottom layer */}
           <div
-            className="absolute inset-0 card-back rounded-xl"
+            className="absolute inset-0"
             style={{ transform: "rotate(-4deg) translate(-5px, -3px)" }}
             aria-hidden="true"
-          />
+          >
+            <Card faceDown size="lg" />
+          </div>
           {/* Middle layer */}
           <div
-            className="absolute inset-0 card-back rounded-xl"
+            className="absolute inset-0"
             style={{ transform: "rotate(2.5deg) translate(3px, -2px)" }}
             aria-hidden="true"
-          />
+          >
+            <Card faceDown size="lg" />
+          </div>
           {/* Top layer */}
           <div
-            className="absolute inset-0 card-back rounded-xl"
+            className="absolute inset-0"
             style={{ transform: "rotate(-1deg)" }}
             aria-hidden="true"
-          />
+          >
+            <Card faceDown size="lg" />
+          </div>
           {/* Count badge */}
           <div
-            className="absolute -top-2.5 -right-2.5 bg-emerald-500 text-white text-[11px] font-bold min-w-5.5 h-5.5 px-1 rounded-full flex items-center justify-center shadow-lg z-10"
+            className="absolute -top-3 -right-3 bg-white text-black text-[10px] font-bold min-w-[24px] h-[24px] px-1 rounded-full flex items-center justify-center shadow-md z-10 border border-white"
             aria-hidden="true"
           >
             {count > 99 ? "99+" : count}
@@ -64,39 +69,39 @@ export function CenterPile({
 
       {/* Last play description */}
       {lastPlay ? (
-        <div className="text-center max-w-50">
-          <p className="text-white/60 text-sm leading-snug">
-            <span className="text-white/85 font-semibold">
+        <div className="text-center">
+          <p className="text-[#6f6f6f] text-[11px] uppercase tracking-widest leading-relaxed">
+            <span className="text-white font-bold">
               {lastPlay.playerName}
             </span>
             {" played "}
-            <span className="text-emerald-300 font-bold">
+            <br />
+            <span className="text-white font-bold text-[13px]">
               {lastPlay.claimedCount}&nbsp;{lastPlay.claimedRank}
               {lastPlay.claimedCount !== 1 ? "s" : ""}
             </span>
           </p>
         </div>
       ) : (
-        <p className="text-white/25 text-xs italic">No plays yet</p>
+        <p className="text-[#454545] text-[11px] uppercase tracking-widest text-center">
+          NO PLAYS YET
+        </p>
       )}
 
-      {/* Call Bluff button */}
+      {/* Call Bluff button — only rendered when the action is available */}
       {canCallBluff && (
         <button
           onClick={onCallBluff}
-          className="
-            px-5 py-2.5 rounded-xl font-bold text-white text-sm
-            bg-rose-500/15 border border-rose-500/45
-            hover:bg-rose-500/28 hover:border-rose-400/70
-            active:bg-rose-500/40
-            animate-bluff-pulse
-            transition-colors duration-150
-            focus-visible:ring-2 focus-visible:ring-rose-400
-            focus-visible:ring-offset-2 focus-visible:ring-offset-transparent
-          "
+          className="btn-secondary text-[11px]"
+          style={{
+            borderColor: "rgba(255,255,255,0.4)",
+            color: "#ffffff",
+            padding: "0 28px",
+            width: "auto",
+          }}
           aria-label="Call bluff on the last play"
         >
-          CALL BLUFF 🫵
+          Call Bluff
         </button>
       )}
     </div>
