@@ -1,142 +1,221 @@
 @import "tailwindcss";
 
+/* ── Design Tokens ──────────────────────────────────────────────────── */
+
 :root {
-    --felt: #0a1f14;
-    --glass: rgba(255, 255, 255, 0.05);
-    --glass-border: rgba(255, 255, 255, 0.1);
-    --card-red: #dc2626;
-    --accent: #10b981;
-    --danger: #f43f5e;
+  /* Backgrounds */
+  --bg:          #090909;
+  --panel:       #0f0f0f;
+  --surface-hover: #161616;
+
+  /* Borders */
+  --border:      rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 255, 255, 0.16);
+  --border-selected: rgba(255, 255, 255, 0.30);
+
+  /* Text */
+  --text-primary:   #ffffff;
+  --text-secondary: #bebebe;
+  --text-muted:     #6f6f6f;
+  --text-disabled:  #454545;
+
+  /* Accent (off-white only) */
+  --accent:   #f5f5f5;
+  --accent-2: #d8d8d8;
+
+  /* Shadows */
+  --shadow-sm:  0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-md:  0 8px 24px rgba(0, 0, 0, 0.55);
+  --shadow-lg:  0 16px 48px rgba(0, 0, 0, 0.6);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --duration-btn: 180ms;
+  --duration-card: 250ms;
 }
 
 @theme inline {
-    --color-background: var(--felt);
-    --color-foreground: #f0fdf4;
-    --color-accent: var(--accent);
-    --color-danger: var(--danger);
-    --font-sans: var(--font-inter);
+  --color-background: var(--bg);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-playfair);
+}
+
+/* ── Base ───────────────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-    background: radial-gradient(
-        ellipse at 50% 30%,
-        #1a3a22 0%,
-        #0a1f14 60%,
-        #050d09 100%
-    );
-    background-attachment: fixed;
-    min-height: 100vh;
-    color: #f0fdf4;
-    font-family: var(--font-inter, sans-serif);
+  background-color: var(--bg);
+  background-image: url("/bg.png");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  min-height: 100vh;
+  color: var(--text-primary);
+  font-family: var(--font-inter, sans-serif);
 }
 
-/* ── Glass utility ─────────────────────────────────────────────────── */
+/* ── Panel (replaces .glass) ────────────────────────────────────────── */
 
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-md);
+}
+
+/* Keep .glass as an alias for backward compatibility */
 .glass {
-    background: var(--glass);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--glass-border);
-    border-radius: 1rem;
+  background: rgba(9, 9, 9, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-md);
 }
 
-/* ── Card back pattern ─────────────────────────────────────────────── */
+/* ── Inputs ─────────────────────────────────────────────────────────── */
+
+.input-field {
+  width: 100%;
+  height: 56px;
+  background: #101010;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0 20px;
+  color: var(--text-primary);
+  font-family: var(--font-inter, sans-serif);
+  font-size: 15px;
+  outline: none;
+  transition: border-color var(--duration-btn) var(--ease-out);
+}
+
+.input-field::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.input-field:focus {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────── */
+
+.btn-primary {
+  width: 100%;
+  height: 52px;
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #ffffff;
+  border-radius: 14px;
+  font-family: var(--font-inter, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background var(--duration-btn) var(--ease-out),
+    transform var(--duration-btn) var(--ease-out);
+}
+
+.btn-primary:hover {
+  background: #e8e8e8;
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
+  background: #d0d0d0;
+}
+
+.btn-secondary {
+  width: 100%;
+  height: 52px;
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 14px;
+  font-family: var(--font-inter, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-btn) var(--ease-out),
+    background var(--duration-btn) var(--ease-out),
+    transform var(--duration-btn) var(--ease-out);
+}
+
+.btn-secondary:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.btn-secondary:active {
+  transform: translateY(1px);
+}
+
+/* ── Card back pattern ──────────────────────────────────────────────── */
 
 .card-back {
-    background-color: #1b4d30;
-    background-image:
-        repeating-linear-gradient(
-            45deg,
-            rgba(255, 255, 255, 0.045) 0px,
-            rgba(255, 255, 255, 0.045) 1px,
-            transparent 1px,
-            transparent 10px
-        ),
-        repeating-linear-gradient(
-            -45deg,
-            rgba(255, 255, 255, 0.045) 0px,
-            rgba(255, 255, 255, 0.045) 1px,
-            transparent 1px,
-            transparent 10px
-        );
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    box-shadow:
-        inset 0 0 0 3px rgba(255, 255, 255, 0.06),
-        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  background-color: #111111;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px,
+      transparent 10px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px,
+      transparent 10px
+    );
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* ── Keyframes ─────────────────────────────────────────────────────── */
-
-@keyframes bluff-pulse {
-    0%,
-    100% {
-        box-shadow:
-            0 0 0 0 rgba(244, 63, 94, 0.5),
-            0 0 12px rgba(244, 63, 94, 0.3);
-    }
-    50% {
-        box-shadow:
-            0 0 0 8px rgba(244, 63, 94, 0),
-            0 0 22px rgba(244, 63, 94, 0.55);
-    }
-}
-
-@keyframes glow-pulse {
-    0%,
-    100% {
-        box-shadow:
-            0 0 6px 1px rgba(16, 185, 129, 0.3),
-            0 0 0 1px rgba(16, 185, 129, 0.45);
-    }
-    50% {
-        box-shadow:
-            0 0 16px 4px rgba(16, 185, 129, 0.55),
-            0 0 0 1px rgba(16, 185, 129, 0.75);
-    }
-}
+/* ── Keyframes ──────────────────────────────────────────────────────── */
 
 @keyframes card-float {
-    0%,
-    100% {
-        transform: translateY(0px);
-    }
-    50% {
-        transform: translateY(-5px);
-    }
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-5px); }
 }
 
-@keyframes card-shimmer {
-    0% {
-        background-position: -200% center;
-    }
-    100% {
-        background-position: 200% center;
-    }
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ── Animation utility classes ─────────────────────────────────────── */
-
-.animate-bluff-pulse {
-    animation: bluff-pulse 1.5s ease-in-out infinite;
-}
-
-.animate-glow-pulse {
-    animation: glow-pulse 2s ease-in-out infinite;
-}
+/* ── Animation utilities ────────────────────────────────────────────── */
 
 .animate-card-float {
-    animation: card-float 3.5s ease-in-out infinite;
+  animation: card-float 4s ease-in-out infinite;
 }
 
-/* ── Reduced motion ────────────────────────────────────────────────── */
+.animate-fade-in {
+  animation: fade-in 0.5s var(--ease-out) both;
+}
+
+/* ── Reduced motion ─────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-    }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
