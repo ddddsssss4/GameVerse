@@ -131,6 +131,9 @@ export class GameRoom extends Server {
       case "CALL_BLUFF":
         this.handleCallBluff(conn);
         break;
+      case "PASS":
+        this.handlePass(conn);
+        break;
       default:
         this.sendError(conn, "Unknown action");
     }
@@ -363,6 +366,49 @@ export class GameRoom extends Server {
     if (loserConn) {
       this.sendHandTo(loserConn, loser);
     }
+  }
+
+  private handlePass(conn: Connection) {
+    if (this.state.status !== "playing") {
+      this.sendError(conn, "Game is not in progress");
+      return;
+    }
+
+    if (!this.state.lastPlay) {
+      this.sendError(conn, "Nothing to pass on — no cards have been played yet");
+      return;
+    }
+
+    const currentPlayerId =
+      this.state.playerOrder[this.state.currentPlayerIndex];
+    if (conn.id !== currentPlayerId) {
+      this.sendError(conn, "It's not your turn");
+      return;
+    }
+
+    if (conn.id === this.state.lastPlay.playerId) {
+      this.sendError(conn, "You cannot pass on your own play");
+      return;
+    }
+
+    // Advance to the next player
+    const nextIndex =
+      (this.state.currentPlayerIndex + 1) % this.state.playerOrder.length;
+    this.state.currentPlayerIndex = nextIndex;
+    const nextPlayerId = this.state.playerOrder[nextIndex];
+
+    // If the turn has cycled back to the original player, discard the pile
+    if (nextPlayerId === this.state.lastPlay.playerId) {
+      const discardedCount = this.state.centerPile.length;
+      this.state.centerPile = [];
+      this.state.removedCardCount += discardedCount;
+      this.state.lastPlay = null;
+
+      // Broadcast pile discard event so UI can show a message
+      this.broadcastMessage({ type: "PILE_DISCARDED", count: discardedCount });
+    }
+
+    this.broadcastState();
   }
 
   // ── Utility ───────────────────────────────────────────────────────────────
