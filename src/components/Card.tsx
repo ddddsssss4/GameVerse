@@ -19,38 +19,38 @@ function isRedSuit(suit: Suit): boolean {
 
 const SIZES = {
   sm: {
-    width: "40px",
-    height: "56px",
-    rank: "text-[9px]",
-    suitCorner: "text-[7px]",
-    suitCenter: "text-[18px]",
-    cornerPad: "top-0.5 left-0.5",
-    cornerPadBR: "bottom-0.5 right-0.5",
+    width: "44px",
+    height: "64px",
+    rank: "text-[10px]",
+    suitCorner: "text-[8px]",
+    suitCenter: "text-[20px]",
+    cornerPad: "top-1 left-1",
+    cornerPadBR: "bottom-1 right-1",
   },
   md: {
-    width: "56px",
-    height: "78px",
-    rank: "text-xs",
-    suitCorner: "text-[9px]",
-    suitCenter: "text-2xl",
-    cornerPad: "top-1 left-1",
-    cornerPadBR: "bottom-1 right-1",
+    width: "64px",
+    height: "90px",
+    rank: "text-[13px]",
+    suitCorner: "text-[10px]",
+    suitCenter: "text-[28px]",
+    cornerPad: "top-1.5 left-1.5",
+    cornerPadBR: "bottom-1.5 right-1.5",
   },
   lg: {
-    width: "72px",
-    height: "100px",
-    rank: "text-sm",
-    suitCorner: "text-[10px]",
-    suitCenter: "text-3xl",
-    cornerPad: "top-1 left-1",
-    cornerPadBR: "bottom-1 right-1",
+    width: "80px",
+    height: "112px",
+    rank: "text-base",
+    suitCorner: "text-xs",
+    suitCenter: "text-[40px]",
+    cornerPad: "top-2 left-2",
+    cornerPadBR: "bottom-2 right-2",
   },
 } as const;
 
 // ── Component ───────────────────────────────────────────────────────────────
 
 export interface CardProps {
-  card: CardType;
+  card?: CardType;
   selected?: boolean;
   onClick?: () => void;
   disabled?: boolean;
@@ -67,9 +67,7 @@ export function Card({
   faceDown = false,
 }: CardProps) {
   const s = SIZES[size];
-  const symbol = SUIT_SYMBOLS[card.suit];
-  const suitColor = isRedSuit(card.suit) ? "var(--card-red)" : "#1a1a2e";
-
+  
   const dimensionStyle = {
     width: s.width,
     height: s.height,
@@ -80,12 +78,30 @@ export function Card({
   if (faceDown) {
     return (
       <div
-        className="card-back rounded-lg"
+        className="rounded-lg shadow-[0_4px_16px_rgba(0,0,0,0.6)] border border-[rgba(255,255,255,0.15)] bg-[#0f0f0f] relative overflow-hidden flex items-center justify-center"
         style={dimensionStyle}
         aria-hidden="true"
-      />
+      >
+        <div className="absolute inset-1 border border-white/5 rounded-md flex items-center justify-center">
+           <span 
+              className="text-white/10" 
+              style={{ 
+                fontFamily: "var(--font-playfair, serif)", 
+                fontSize: size === "sm" ? "16px" : size === "lg" ? "32px" : "24px" 
+              }}
+           >
+              ♠
+           </span>
+        </div>
+      </div>
     );
   }
+
+  if (!card) return null;
+
+  const symbol = SUIT_SYMBOLS[card.suit];
+  // Dark luxury theme: deep dark cards. Red suits get crimson, black suits get pure white.
+  const suitColor = isRedSuit(card.suit) ? "#c9184a" : "#ffffff";
 
   // ── Card face content ──
   const faceContent = (
@@ -96,13 +112,13 @@ export function Card({
         style={{ color: suitColor }}
         aria-hidden="true"
       >
-        <span className={`${s.rank} font-bold leading-tight`}>{card.rank}</span>
+        <span className={`${s.rank} font-bold leading-tight font-mono`}>{card.rank}</span>
         <span className={`${s.suitCorner} leading-tight`}>{symbol}</span>
       </div>
 
       {/* Center suit */}
       <div
-        className={`absolute inset-0 flex items-center justify-center ${s.suitCenter} select-none pointer-events-none`}
+        className={`absolute inset-0 flex items-center justify-center ${s.suitCenter} select-none pointer-events-none opacity-[0.85]`}
         style={{ color: suitColor }}
         aria-hidden="true"
       >
@@ -115,17 +131,17 @@ export function Card({
         style={{ color: suitColor }}
         aria-hidden="true"
       >
-        <span className={`${s.rank} font-bold leading-tight`}>{card.rank}</span>
+        <span className={`${s.rank} font-bold leading-tight font-mono`}>{card.rank}</span>
         <span className={`${s.suitCorner} leading-tight`}>{symbol}</span>
       </div>
     </>
   );
 
   const sharedClasses = `
-    bg-white border border-gray-200 shadow-sm rounded-lg
+    bg-[#0f0f0f] border border-[rgba(255,255,255,0.15)] shadow-[0_4px_16px_rgba(0,0,0,0.6)] rounded-lg
     relative overflow-hidden select-none
-    transition-all duration-150 ease-out
-    ${selected ? "-translate-y-2 ring-2 ring-emerald-400 shadow-lg shadow-emerald-500/30" : ""}
+    transition-all duration-200 ease-out
+    ${selected ? "-translate-y-4 ring-1 ring-white/60 shadow-[0_8px_32px_rgba(255,255,255,0.15)] bg-[#161616]" : ""}
     ${disabled ? "opacity-60 cursor-not-allowed" : ""}
   `;
 
@@ -139,9 +155,8 @@ export function Card({
         className={`
           ${sharedClasses}
           cursor-pointer
-          hover:scale-105 hover:shadow-md
-          focus-visible:ring-2 focus-visible:ring-emerald-400
-          focus-visible:ring-offset-2 focus-visible:ring-offset-transparent
+          hover:scale-[1.03] hover:bg-[#161616] hover:border-[rgba(255,255,255,0.25)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.8)]
+          focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#090909]
         `}
         style={dimensionStyle}
       >
