@@ -342,7 +342,7 @@ export class GameRoom extends Server {
       loserName: loserPlayerForName.name,
       pileCount,
     };
-    this.broadcast(resolvedMsg);
+    this.broadcastMessage(resolvedMsg);
 
     // Loser picks up the entire center pile
     loser.hand.push(...centerPile);
@@ -402,7 +402,7 @@ export class GameRoom extends Server {
   }
 
   private broadcastState() {
-    this.broadcast({ type: "GAME_STATE", state: this.getPublicState() });
+    this.broadcastMessage({ type: "GAME_STATE", state: this.getPublicState() });
   }
 
   private sendHandTo(conn: Connection, player: ServerPlayer) {
@@ -413,7 +413,7 @@ export class GameRoom extends Server {
     conn.send(JSON.stringify(msg));
   }
 
-  private broadcast(msg: ServerMessage) {
+  private broadcastMessage(msg: ServerMessage) {
     super.broadcast(JSON.stringify(msg));
   }
 
