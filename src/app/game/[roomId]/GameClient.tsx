@@ -67,24 +67,44 @@ function LoadingScreen({
 }) {
   return (
     <div className="min-h-screen flex items-center justify-center px-4 animate-fade-in">
-      <div className="panel p-8 text-center max-w-xs w-full">
+      <div className="flex flex-col items-center justify-center gap-8 text-center max-w-xs w-full">
+        {/* Rotating card */}
         <div
-          className="text-4xl mb-5 inline-block animate-card-float"
+          style={{
+            width: "80px",
+            height: "112px",
+            background: "#0f0f0f",
+            border: "1px solid rgba(255,255,255,0.18)",
+            borderRadius: "10px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: "36px",
+            color: "rgba(255,255,255,0.7)",
+            animation: "card-spin 1.1s cubic-bezier(.45,.05,.55,.95) infinite",
+            boxShadow:
+              "0 0 40px rgba(255,255,255,0.04), inset 0 1px 0 rgba(255,255,255,0.08)",
+          }}
           aria-hidden="true"
         >
           ♠
         </div>
-        <p className="text-[#6f6f6f] text-[11px] uppercase tracking-[0.2em] mb-1">Joining room</p>
-        <p className="text-white font-mono font-bold text-lg tracking-widest mb-4">
-          {roomId}
-        </p>
-        {error ? (
-          <p role="alert" className="text-[#f87171] text-sm">
-            {error}
+
+        <div>
+          <p className="text-[#6f6f6f] text-[11px] uppercase tracking-[0.2em] mb-1">
+            Joining room
           </p>
-        ) : (
-          <p className="text-[#454545] text-xs">Connecting…</p>
-        )}
+          <p className="text-white font-mono font-bold text-lg tracking-widest mb-4">
+            {roomId}
+          </p>
+          {error ? (
+            <p role="alert" className="text-[#f87171] text-sm">
+              {error}
+            </p>
+          ) : (
+            <p className="text-[#454545] text-xs">Connecting…</p>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -353,12 +373,11 @@ function GameView({
 
   const canCallBluff = useMemo(
     () =>
-      isMyTurn &&
       gameState?.status === "playing" &&
       myId !== null &&
       !!gameState?.lastPlay &&
       gameState.lastPlay.playerId !== myId,
-    [gameState, myId, isMyTurn],
+    [gameState, myId],
   );
 
   // Can pass: it's my turn, there's a lastPlay, and I'm not the one who played
@@ -572,45 +591,26 @@ function GameView({
               onPass={passPlay}
             />
 
-            {!canCallBluff && !canPass && (
-              <div className="h-16 flex items-center justify-center">
-                {isMyTurn && selectedIds.size > 0 && (
-                  <button
-                    onClick={handlePlayCards}
-                    className="btn-primary"
-                    style={{ width: 'auto', padding: '0 32px' }}
-                  >
-                    Play {selectedIds.size} Card{selectedIds.size !== 1 ? "s" : ""}
-                  </button>
-                )}
+            {/* Always show the standard play actions area for the current player */}
+            <div className="h-16 flex items-center justify-center">
+              {isMyTurn && selectedIds.size > 0 && (
+                <button
+                  onClick={handlePlayCards}
+                  className="btn-primary"
+                  style={{ width: 'auto', padding: '0 32px' }}
+                >
+                  Play {selectedIds.size} Card{selectedIds.size !== 1 ? "s" : ""}
+                </button>
+              )}
 
-                {isMyTurn && selectedIds.size === 0 && (
-                  <p className="text-[#6f6f6f] text-[11px] uppercase tracking-widest text-center">
-                    Select cards from hand
-                  </p>
-                )}
-              </div>
-            )}
-
-            {/* When it's my turn and someone else played: show Play + Pass side by side */}
-            {canPass && (
-              <div className="flex items-center gap-3">
-                {selectedIds.size > 0 && (
-                  <button
-                    onClick={handlePlayCards}
-                    className="btn-primary"
-                    style={{ width: 'auto', padding: '0 24px' }}
-                  >
-                    Play {selectedIds.size}
-                  </button>
-                )}
-                {selectedIds.size === 0 && (
-                  <p className="text-[#6f6f6f] text-[11px] uppercase tracking-widest">
-                    Select cards to play
-                  </p>
-                )}
-              </div>
-            )}
+              {isMyTurn && selectedIds.size === 0 && (
+                <p className="text-[#6f6f6f] text-[11px] uppercase tracking-widest text-center">
+                  {gameState.lastPlay
+                    ? "Select cards to play on top"
+                    : "Select cards from hand"}
+                </p>
+              )}
+            </div>
           </div>
 
           {/* Right column */}
