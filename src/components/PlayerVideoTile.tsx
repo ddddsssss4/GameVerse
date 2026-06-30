@@ -55,7 +55,7 @@ export function PlayerVideoTile({
   ]);
 
   const sizeClasses =
-    size === "sm" ? "w-24 h-16 text-xs" : "w-32 h-20 sm:w-36 sm:h-24 text-sm";
+    size === "sm" ? "w-28 h-20 text-xs" : "w-36 h-24 sm:w-48 sm:h-32 text-sm";
 
   const initial = (participant.name?.[0] ?? "?").toUpperCase();
   const hasVideo = participant.videoEnabled && participant.videoTrack;
@@ -64,13 +64,13 @@ export function PlayerVideoTile({
     <div
       className={`
         relative rounded-xl overflow-hidden flex-shrink-0
-        bg-white/5 border
+        bg-[#0f0f0f] border
         transition-all duration-300
         ${sizeClasses}
         ${
           isCurrentTurn
-            ? "border-emerald-400 shadow-lg shadow-emerald-500/30 ring-1 ring-emerald-400/50"
-            : "border-white/10"
+            ? "border-white shadow-[0_4px_16px_rgba(255,255,255,0.1)] ring-1 ring-white/50"
+            : "border-[rgba(255,255,255,0.08)]"
         }
       `}
       role="group"
@@ -88,9 +88,10 @@ export function PlayerVideoTile({
 
       {/* Avatar fallback (shown when camera is off) */}
       {!hasVideo && (
-        <div className="absolute inset-0 flex items-center justify-center bg-white/5">
+        <div className="absolute inset-0 flex items-center justify-center bg-[#161616]">
           <span
-            className="text-white/60 font-bold text-lg select-none"
+            className="text-white/40 font-bold text-lg select-none"
+            style={{ fontFamily: "var(--font-playfair, serif)" }}
             aria-hidden="true"
           >
             {initial}
@@ -100,30 +101,34 @@ export function PlayerVideoTile({
 
       {/* Card count badge */}
       {cardCount !== undefined && (
-        <div className="absolute top-1 right-1 bg-black/60 text-white/80 text-[10px] font-mono px-1.5 py-0.5 rounded-full leading-none">
-          🎴{cardCount}
+        <div className="absolute top-1.5 right-1.5 bg-black text-white text-[9px] font-mono px-1.5 py-0.5 rounded-full border border-white/20 leading-none shadow-md">
+          {cardCount} Cards
         </div>
       )}
 
       {/* Bottom bar: name + mic/cam status */}
-      <div className="absolute bottom-0 left-0 right-0 flex items-center gap-1 px-1.5 py-1 bg-gradient-to-t from-black/80 to-transparent">
+      <div className="absolute bottom-0 left-0 right-0 flex items-center gap-1.5 px-2 py-1.5 bg-gradient-to-t from-black/90 to-transparent">
         {/* Mic indicator */}
         <span
-          className={`text-[10px] leading-none ${participant.audioEnabled ? "text-emerald-400" : "text-white/30"}`}
+          className={`flex items-center justify-center ${participant.audioEnabled ? "text-white" : "text-[#454545]"}`}
           title={participant.audioEnabled ? "Mic on" : "Muted"}
           aria-label={participant.audioEnabled ? "Microphone on" : "Muted"}
         >
-          {participant.audioEnabled ? "🎙" : "🔇"}
+          {participant.audioEnabled ? (
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+          ) : (
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="2" x2="22" y1="2" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+          )}
         </span>
 
         {/* Name */}
-        <span className="flex-1 text-white/90 text-[10px] truncate font-medium leading-none">
+        <span className="flex-1 text-[#bebebe] text-[10px] truncate font-medium uppercase tracking-wider leading-none">
           {participant.name}
         </span>
 
         {/* "You" badge */}
         {isMe && (
-          <span className="bg-emerald-500/30 text-emerald-300 text-[9px] px-1 py-0.5 rounded-full leading-none">
+          <span className="bg-white text-black text-[8px] uppercase font-bold tracking-widest px-1.5 py-0.5 rounded-sm leading-none">
             You
           </span>
         )}
@@ -131,7 +136,7 @@ export function PlayerVideoTile({
         {/* Current turn indicator */}
         {isCurrentTurn && (
           <span
-            className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"
+            className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"
             aria-label="Current turn"
           />
         )}
