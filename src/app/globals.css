@@ -171,6 +171,18 @@ body {
   to   { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes card-spin {
+  0%   { transform: rotateY(0deg) scale(1); }
+  40%  { transform: rotateY(180deg) scale(1.05); }
+  60%  { transform: rotateY(180deg) scale(1.05); }
+  100% { transform: rotateY(360deg) scale(1); }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
 /* ── Animation utilities ────────────────────────────────────────────── */
 
 .animate-card-float { animation: card-float 4s ease-in-out infinite; }

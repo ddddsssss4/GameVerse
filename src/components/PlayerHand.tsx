@@ -45,14 +45,14 @@ export function PlayerHand({
               const centerIndex = (cards.length - 1) / 2;
               const offsetFromCenter = i - centerIndex;
               
-              // Angle spread maxes out around 8 deg for small hands, tightly packed for large hands
-              const angleStep = Math.max(1.5, Math.min(8, 30 / cards.length));
-              const rotation = offsetFromCenter * angleStep;
+              // Gentle rotation: max 20 degrees at the edges
+              const rotation = offsetFromCenter * Math.min(3, 20 / Math.max(1, centerIndex));
               
-              // Prevent extreme dropping for large hands by scaling the multiplier
-              const dropMultiplier = Math.max(0.2, Math.min(1.5, 15 / cards.length));
-              const translateY = Math.abs(offsetFromCenter) * Math.abs(offsetFromCenter) * dropMultiplier;
-              
+              // Parabolic arc drop: never drop more than 24px vertically so cards don't vanish
+              const maxDesiredDrop = 24;
+              const a = Math.min(0.5, maxDesiredDrop / Math.max(1, centerIndex * centerIndex));
+              const translateY = a * offsetFromCenter * offsetFromCenter;
+
               return (
                 <div
                   key={card.id}
