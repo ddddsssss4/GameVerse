@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo, useEffect } from "react";
+import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { RealtimeKitProvider, useRealtimeKitSelector } from "@cloudflare/realtimekit-react";
 import { useGameRoom } from "@/hooks/useGameRoom";
 import { useRTKRoom } from "@/hooks/useRTKRoom";
@@ -244,30 +244,68 @@ function WaitingScreen({
 function FinishedScreen({
   winner,
   iWon,
+  onPlayAgain,
 }: {
   winner: string | null;
   iWon: boolean;
+  onPlayAgain: () => void;
 }) {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 animate-fade-in">
-      <div className="panel p-10 text-center max-w-sm w-full">
-        <div className="text-6xl mb-6" aria-hidden="true">
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 animate-fade-in relative overflow-hidden">
+      {/* Background glow */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: iWon
+            ? "radial-gradient(ellipse at center, rgba(255,255,255,0.04) 0%, transparent 70%)"
+            : "radial-gradient(ellipse at center, rgba(120,80,80,0.06) 0%, transparent 70%)",
+        }}
+      />
+
+      <div className="panel p-10 text-center max-w-md w-full relative">
+        {/* Big icon */}
+        <div
+          className="text-7xl mb-4 select-none"
+          style={{ filter: iWon ? "drop-shadow(0 0 24px rgba(255,255,255,0.3))" : "none" }}
+          aria-hidden="true"
+        >
           {iWon ? "♠" : "♦"}
         </div>
-        <h1 
-          className="text-3xl text-white mb-3"
+
+        {/* Winner label */}
+        <p className="text-[#6f6f6f] text-[11px] uppercase tracking-[0.2em] mb-2">
+          {iWon ? "Game Over" : "Winner"}
+        </p>
+
+        <h1
+          className="text-4xl text-white mb-3 leading-tight"
           style={{ fontFamily: "var(--font-playfair, serif)" }}
         >
           {iWon ? "You Win." : `${winner ?? "Someone"} Wins.`}
         </h1>
-        <p className="text-[#6f6f6f] mb-8 text-[13px]">
+
+        <p className="text-[#6f6f6f] mb-10 text-[13px] leading-relaxed">
           {iWon
-            ? "Your poker face is unbeatable."
-            : "Better luck next time. Trust no one."}
+            ? "You played every card without getting caught. Unbeatable."
+            : `${winner ?? "They"} got rid of every card. The table bows.`}
         </p>
-        <a href="/" className="btn-primary" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
-          Play Again
-        </a>
+
+        {/* Actions */}
+        <div className="flex flex-col gap-3">
+          <button
+            onClick={onPlayAgain}
+            className="btn-primary w-full"
+            style={{ padding: "14px 0", fontSize: "13px" }}
+          >
+            Play Again
+          </button>
+          <a
+            href="/"
+            className="block text-center text-[#6f6f6f] text-[11px] uppercase tracking-widest hover:text-white transition-colors py-2"
+          >
+            Leave Room
+          </a>
+        </div>
       </div>
     </div>
   );
@@ -400,17 +438,20 @@ function GameView({
   const [removedToast, setRemovedToast] = useState<number | null>(null);
   const [pileDiscardToast, setPileDiscardToast] = useState<number | null>(null);
 
+  const lastRemovedCountRef = useRef<number>(0);
+  
   useEffect(() => {
     if (
       gameState?.status === "playing" &&
       gameState.removedCardCount > 0 &&
-      removedToast === null
+      gameState.removedCardCount > lastRemovedCountRef.current
     ) {
+      lastRemovedCountRef.current = gameState.removedCardCount;
       setRemovedToast(gameState.removedCardCount);
-      const t = setTimeout(() => setRemovedToast(null), 6000);
+      const t = setTimeout(() => setRemovedToast(null), 5000);
       return () => clearTimeout(t);
     }
-  }, [gameState?.status, gameState?.removedCardCount, removedToast]);
+  }, [gameState?.status, gameState?.removedCardCount]);
 
   useEffect(() => {
     setInPlayground(gameState?.status === "playing" || gameState?.status === "finished");
@@ -461,16 +502,6 @@ function GameView({
     [gameState],
   );
 
-  const opponents = useMemo(
-    () => gameState?.players.filter((p) => p.id !== myId) ?? [],
-    [gameState, myId],
-  );
-
-  const { left, top, right } = useMemo(
-    () => distributeOpponents(opponents),
-    [opponents],
-  );
-
   const handleToggleCard = useCallback((id: string) => {
     playSelectCard();
     setSelectedIds((prev) => {
@@ -509,6 +540,9 @@ function GameView({
     setShowClaimDialog(false);
   }, []);
 
+  if (!gameState) {
+    return null;
+  }
 
   if (gameState.status === "waiting") {
     const expectedFromServer = gameState.expectedPlayers ?? playerCount;
@@ -532,6 +566,7 @@ function GameView({
       <FinishedScreen
         winner={winnerPlayer?.name ?? null}
         iWon={gameState.winner === myId}
+        onPlayAgain={gameRoomState.restartGame}
       />
     );
   }
@@ -627,175 +662,81 @@ function GameView({
         </div>
       )}
 
-      {/* ── Table: three-zone layout ── */}
-      <main className="flex-1 flex flex-col min-h-0">
-        {/* Top opponents row */}
-        {top.length > 0 && (
-          <div className="flex justify-center gap-4 px-6 pt-6 pb-2">
-            {top.map((p) => {
-              const rtkP = rtkByName.get(p.name);
+      {/* ── Table: Mobile Responsive Layout ── */}
+      <main className="flex-1 flex flex-col min-h-0 relative">
+        {/* Top: All Players Grid — fixed height so hand is never hidden */}
+        <div
+          className="w-full shrink-0"
+          style={{ height: "clamp(160px, 38vh, 340px)" }}
+        >
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-px w-full h-full">
+            {gameState.players.map((p) => {
+              const rtkP = p.id === myId ? self : rtkByName.get(p.name);
               return rtkP ? (
                 <PlayerVideoTile
                   key={p.id}
                   participant={rtkP}
                   isCurrentTurn={currentTurnPlayerId === p.id}
                   cardCount={p.cardCount}
+                  isMe={p.id === myId}
+                  size="md"
                 />
               ) : (
                 <PlayerHUD
                   key={p.id}
                   player={p}
                   isCurrentTurn={currentTurnPlayerId === p.id}
-                  isMe={false}
-                />
-              );
-            })}
-          </div>
-        )}
-
-        {/* Middle row: left · center pile · right */}
-        <div className="flex-1 flex items-center justify-between px-6 py-4 min-h-0">
-          {/* Left column */}
-          <div className="w-32 shrink-0 flex flex-col gap-4 items-end">
-            {left.map((p) => {
-              const rtkP = rtkByName.get(p.name);
-              return rtkP ? (
-                <PlayerVideoTile
-                  key={p.id}
-                  participant={rtkP}
-                  isCurrentTurn={currentTurnPlayerId === p.id}
-                  cardCount={p.cardCount}
-                  size="sm"
-                />
-              ) : (
-                <PlayerHUD
-                  key={p.id}
-                  player={p}
-                  isCurrentTurn={currentTurnPlayerId === p.id}
-                  isMe={false}
-                />
-              );
-            })}
-          </div>
-
-          {/* Center pile + actions */}
-          <div className="flex-1 flex flex-col items-center justify-center gap-4">
-            <CenterPile
-              count={gameState.centerPileCount}
-              lastPlay={gameState.lastPlay}
-              canCallBluff={canCallBluff}
-              onCallBluff={callBluff}
-              canPass={canPass}
-              onPass={passPlay}
-            />
-
-            {/* Always show the standard play actions area for the current player */}
-            <div className="h-16 flex items-center justify-center">
-              {isMyTurn && selectedIds.size > 0 && (
-                <button
-                  onClick={handlePlayCards}
-                  className="btn-primary"
-                  style={{ width: 'auto', padding: '0 32px' }}
-                >
-                  {gameState.lastPlay
-                    ? `Play as ${gameState.lastPlay.claimedRank}${selectedIds.size !== 1 ? "s" : ""}`
-                    : `Play ${selectedIds.size} Card${selectedIds.size !== 1 ? "s" : ""}`}
-                </button>
-              )}
-
-              {isMyTurn && selectedIds.size === 0 && (
-                <p className="text-[#6f6f6f] text-[11px] uppercase tracking-widest text-center">
-                  {gameState.lastPlay
-                    ? "Select cards to play on top"
-                    : "Select cards from hand"}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Right column */}
-          <div className="w-32 shrink-0 flex flex-col gap-4 items-start">
-            {right.map((p) => {
-              const rtkP = rtkByName.get(p.name);
-              return rtkP ? (
-                <PlayerVideoTile
-                  key={p.id}
-                  participant={rtkP}
-                  isCurrentTurn={currentTurnPlayerId === p.id}
-                  cardCount={p.cardCount}
-                  size="sm"
-                />
-              ) : (
-                <PlayerHUD
-                  key={p.id}
-                  player={p}
-                  isCurrentTurn={currentTurnPlayerId === p.id}
-                  isMe={false}
+                  isMe={p.id === myId}
                 />
               );
             })}
           </div>
         </div>
 
-        {/* Bottom: my video tile (or HUD fallback) + controls + hand */}
-        <div className="shrink-0 pb-6 px-4">
-          {myIndex !== -1 && gameState.players[myIndex] && (
-            <div className="grid grid-cols-3 items-center mb-6">
-              <div /> {/* Empty left column for balance */}
-              
-              <div className="flex justify-center">
-                {self ? (
-                  <PlayerVideoTile
-                    participant={self}
-                    isCurrentTurn={isMyTurn}
-                    isMe
-                    cardCount={gameState.players[myIndex].cardCount}
-                  />
-                ) : (
-                  <PlayerHUD
-                    player={gameState.players[myIndex]}
-                    isCurrentTurn={isMyTurn}
-                    isMe
-                  />
-                )}
-              </div>
-
-              <div className="flex justify-start pl-6">
-                {rtkReady && (
-                  <div className="flex gap-2">
-                  <button
-                    onClick={() => self?.audioEnabled ? self.disableAudio() : self?.enableAudio()}
-                    title={self?.audioEnabled ? "Mute" : "Unmute"}
-                    className="w-10 h-10 rounded-full panel flex items-center justify-center transition hover:bg-white/10"
-                  >
-                    {self?.audioEnabled ? (
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
-                    ) : (
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="2" x2="22" y1="2" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
-                    )}
-                  </button>
-                  <button
-                    onClick={() => self?.videoEnabled ? self.disableVideo() : self?.enableVideo()}
-                    title={self?.videoEnabled ? "Turn off camera" : "Turn on camera"}
-                    className="w-10 h-10 rounded-full panel flex items-center justify-center transition hover:bg-white/10"
-                  >
-                    {self?.videoEnabled ? (
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-                    ) : (
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="2" x2="22" y1="2" y2="22"/><path d="M7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16"/><path d="M9.5 4h5L17 7h3a2 2 0 0 1 2 2v7.5"/></svg>
-                    )}
-                  </button>
-                </div>
-              )}
-              </div>
-            </div>
-          )}
-          <PlayerHand
-            cards={myHand}
-            selectedIds={selectedIds}
-            onToggle={handleToggleCard}
-            disabled={!isMyTurn}
+        {/* Center: Play Area (Pile & Actions) */}
+        <div className="flex-1 flex flex-col items-center justify-center min-h-0 py-6">
+          <CenterPile
+            count={gameState.centerPileCount}
+            lastPlay={gameState.lastPlay}
+            canCallBluff={canCallBluff}
+            onCallBluff={callBluff}
+            canPass={canPass}
+            onPass={passPlay}
           />
+
+          <div className="mt-8 h-16 flex items-center justify-center">
+            {isMyTurn && selectedIds.size > 0 && (
+              <button
+                onClick={handlePlayCards}
+                className="btn-primary"
+                style={{ width: 'auto', padding: '0 32px' }}
+              >
+                {gameState.lastPlay
+                  ? `Play as ${gameState.lastPlay.claimedRank}${selectedIds.size !== 1 ? "s" : ""}`
+                  : `Play ${selectedIds.size} Card${selectedIds.size !== 1 ? "s" : ""}`}
+              </button>
+            )}
+
+            {isMyTurn && selectedIds.size === 0 && (
+              <p className="text-[#6f6f6f] text-[11px] uppercase tracking-widest text-center">
+                {gameState.lastPlay
+                  ? "Select cards to play on top"
+                  : "Select cards from hand"}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Bottom: My Hand — always pinned, never hidden */}
+        <div className="shrink-0 pb-4 px-4 flex justify-center w-full mt-auto">
+          <div className="max-w-4xl w-full flex justify-center">
+            <PlayerHand
+              cards={myHand}
+              selectedIds={selectedIds}
+              onToggle={handleToggleCard}
+              disabled={!isMyTurn}
+            />
+          </div>
         </div>
       </main>
 

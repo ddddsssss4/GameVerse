@@ -13,7 +13,7 @@ interface PlayerVideoTileProps {
   /** Card count badge — optional, shown in top-right */
   cardCount?: number;
   /** Size variant */
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
 }
 
 export function PlayerVideoTile({
@@ -54,8 +54,7 @@ export function PlayerVideoTile({
     participant.audioEnabled,
   ]);
 
-  const sizeClasses =
-    size === "sm" ? "w-28 h-20 text-xs" : "w-36 h-24 sm:w-48 sm:h-32 text-sm";
+  const sizeClasses = "w-full h-full text-sm";
 
   const initial = (participant.name?.[0] ?? "?").toUpperCase();
   const hasVideo = participant.videoEnabled && participant.videoTrack;
@@ -63,14 +62,14 @@ export function PlayerVideoTile({
   return (
     <div
       className={`
-        relative rounded-xl overflow-hidden flex-shrink-0
-        bg-[#0f0f0f] border
+        relative rounded-xl overflow-hidden
+        bg-[#0f0f0f] border border-[rgba(255,255,255,0.08)]
         transition-all duration-300
         ${sizeClasses}
         ${
           isCurrentTurn
-            ? "border-white shadow-[0_4px_16px_rgba(255,255,255,0.1)] ring-1 ring-white/50"
-            : "border-[rgba(255,255,255,0.08)]"
+            ? "ring-2 ring-inset ring-white/70 z-10"
+            : ""
         }
       `}
       role="group"
@@ -141,6 +140,42 @@ export function PlayerVideoTile({
           />
         )}
       </div>
+
+      {/* Internal Mic/Cam controls if this is "Me" */}
+      {isMe && 'enableAudio' in participant && (
+        <div className="absolute top-1 left-1 flex flex-col gap-1 z-10">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              const self = participant as RTKSelf;
+              self.audioEnabled ? self.disableAudio() : self.enableAudio();
+            }}
+            title={participant.audioEnabled ? "Mute" : "Unmute"}
+            className="w-7 h-7 rounded-full bg-black/60 border border-white/10 flex items-center justify-center transition hover:bg-black/80 text-white"
+          >
+            {participant.audioEnabled ? (
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            ) : (
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="2" x2="22" y1="2" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            )}
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              const self = participant as RTKSelf;
+              self.videoEnabled ? self.disableVideo() : self.enableVideo();
+            }}
+            title={participant.videoEnabled ? "Turn off camera" : "Turn on camera"}
+            className="w-7 h-7 rounded-full bg-black/60 border border-white/10 flex items-center justify-center transition hover:bg-black/80 text-white"
+          >
+            {participant.videoEnabled ? (
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            ) : (
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="2" x2="22" y1="2" y2="22"/><path d="M7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16"/><path d="M9.5 4h5L17 7h3a2 2 0 0 1 2 2v7.5"/></svg>
+            )}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -125,6 +125,9 @@ export class GameRoom extends Server {
       case "START_GAME":
         this.handleStartGame(conn, msg.playerCount ?? 6);
         break;
+      case "RESTART_GAME":
+        this.handleRestartGame(conn);
+        break;
       case "PLAY_CARDS":
         this.handlePlayCards(conn, msg.cardIds, msg.claimedRank);
         break;
@@ -317,6 +320,67 @@ export class GameRoom extends Server {
 
     this.broadcastState();
     this.sendHandTo(conn, player);
+  }
+
+  private handleRestartGame(conn: Connection) {
+    // Only allow restart when the game is finished
+    if (this.state.status !== "finished") {
+      this.sendError(conn, "Game is not finished yet");
+      return;
+    }
+
+    // Only allow a current player to trigger the restart
+    if (!this.state.players.has(conn.id)) {
+      this.sendError(conn, "You are not part of this game");
+      return;
+    }
+
+    const connectedIds = this.state.playerOrder.filter(
+      (id) => this.state.players.get(id)?.isConnected,
+    );
+
+    if (connectedIds.length < 2) {
+      this.sendError(conn, "Need at least 2 connected players to restart");
+      return;
+    }
+
+    // Reset each player's hand
+    for (const [, player] of this.state.players) {
+      player.hand = [];
+    }
+
+    // Re-deal fresh deck to connected players only
+    this.state.playerOrder = connectedIds;
+    const n = connectedIds.length;
+    let deck = shuffle(createDeck());
+    const remainder = deck.length % n;
+    if (remainder !== 0) {
+      deck = deck.slice(0, deck.length - remainder);
+    }
+    this.state.removedCardCount = remainder;
+
+    deck.forEach((card, i) => {
+      const playerId = this.state.playerOrder[i % n];
+      this.state.players.get(playerId)!.hand.push(card);
+    });
+
+    this.state.status = "playing";
+    this.state.currentPlayerIndex = 0;
+    this.state.centerPile = [];
+    this.state.lastPlay = null;
+    this.state.winner = null;
+
+    // Broadcast new public state
+    this.broadcastState();
+
+    // Send each player their new hand
+    for (const playerId of this.state.playerOrder) {
+      const player = this.state.players.get(playerId)!;
+      const playerConn = this.getConnection(playerId);
+      if (playerConn) {
+        this.sendHandTo(playerConn, player);
+      }
+    }
   }
 
   private handleCallBluff(conn: Connection) {

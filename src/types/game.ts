@@ -51,6 +51,7 @@ export interface PublicGameState {
 export type ClientMessage =
   | { action: "JOIN"; name: string; playerCount?: number }
   | { action: "START_GAME"; playerCount: number }
+  | { action: "RESTART_GAME" }
   | { action: "PLAY_CARDS"; cardIds: string[]; claimedRank: Rank }
   | { action: "CALL_BLUFF" }
   | { action: "PASS" };

@@ -37,6 +37,7 @@ export interface UseGameRoomReturn {
   playCards: (cardIds: string[], claimedRank: Rank) => void;
   callBluff: () => void;
   passPlay: () => void;
+  restartGame: () => void;
 }
 
 export function useGameRoom(
@@ -86,6 +87,8 @@ export function useGameRoom(
   const callBluff = useCallback(() => send({ action: "CALL_BLUFF" }), [send]);
 
   const passPlay = useCallback(() => send({ action: "PASS" }), [send]);
+
+  const restartGame = useCallback(() => send({ action: "RESTART_GAME" }), [send]);
 
   const clearBluffEvent = useCallback(() => setLastBluffEvent(null), []);
   const clearPileDiscardEvent = useCallback(() => setLastPileDiscardEvent(null), []);
@@ -181,5 +184,6 @@ export function useGameRoom(
     playCards,
     callBluff,
     passPlay,
+    restartGame,
   };
 }

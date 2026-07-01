@@ -12,9 +12,9 @@ export function PlayerHUD({ player, isCurrentTurn, isMe }: PlayerHUDProps) {
   return (
     <div
       className={`
-        panel px-4 py-3 min-w-32 text-center
-        transition-all duration-300
-        ${isCurrentTurn ? "border-white shadow-lg" : "border-[rgba(255,255,255,0.08)]"}
+        panel p-4 text-center w-full h-full flex flex-col justify-center items-center
+        transition-all duration-300 rounded-xl
+        ${isCurrentTurn ? "ring-2 ring-inset ring-white/70 z-10" : "border-[rgba(255,255,255,0.08)]"}
         ${!player.isConnected ? "opacity-40" : ""}
       `}
       aria-label={[
