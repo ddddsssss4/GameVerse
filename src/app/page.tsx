@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useCallback, type KeyboardEvent } from "react";
+import { useState, useCallback, useRef, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
+import { useAudio } from "@/components/AudioProvider";
 
 function generateRoomId(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -53,6 +54,7 @@ const S = {
 
 export default function Home() {
   const router = useRouter();
+  const { isMuted, toggleMute } = useAudio();
 
   const [createName, setCreateName]     = useState("");
   const [playerCount, setPlayerCount]   = useState(4);
@@ -60,11 +62,30 @@ export default function Home() {
   const [joinRoomId, setJoinRoomId]     = useState("");
   const [createError, setCreateError]   = useState("");
   const [joinError, setJoinError]       = useState("");
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [transitionPhrase, setTransitionPhrase] = useState("");
+  const typewriterRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  function runTypewriter(full: string, onDone: () => void) {
+    let i = 0;
+    setTransitionPhrase("");
+    if (typewriterRef.current) clearInterval(typewriterRef.current);
+    typewriterRef.current = setInterval(() => {
+      i++;
+      setTransitionPhrase(full.slice(0, i));
+      if (i >= full.length) {
+        clearInterval(typewriterRef.current!);
+        setTimeout(onDone, 400);
+      }
+    }, 42);
+  }
 
   const handleCreate = useCallback(() => {
     const name = createName.trim();
     if (!name) { setCreateError("Please enter your name"); return; }
-    router.push(`/game/${generateRoomId()}?name=${encodeURIComponent(name)}&players=${playerCount}`);
+    const url = `/game/${generateRoomId()}?name=${encodeURIComponent(name)}&players=${playerCount}`;
+    setIsTransitioning(true);
+    runTypewriter("Configuring your room...", () => router.push(url));
   }, [createName, playerCount, router]);
 
   const handleJoin = useCallback(() => {
@@ -72,13 +93,81 @@ export default function Home() {
     const room = joinRoomId.trim().toUpperCase();
     if (!name) { setJoinError("Please enter your name"); return; }
     if (!room) { setJoinError("Please enter a room code"); return; }
-    router.push(`/game/${room}?name=${encodeURIComponent(name)}`);
+    const url = `/game/${room}?name=${encodeURIComponent(name)}`;
+    setIsTransitioning(true);
+    runTypewriter("Finding your table...", () => router.push(url));
   }, [joinName, joinRoomId, router]);
 
   const onEnterCreate = (e: KeyboardEvent) => { if (e.key === "Enter") handleCreate(); };
   const onEnterJoin   = (e: KeyboardEvent) => { if (e.key === "Enter") handleJoin(); };
 
   return (
+    <>
+      {/* ── Transition overlay ── */}
+      {isTransitioning && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 9999,
+            background: "#090909",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "32px",
+            animation: "fade-in 0.25s ease both",
+          }}
+        >
+          {/* Rotating card */}
+          <div
+            style={{
+              width: "80px",
+              height: "112px",
+              background: "#0f0f0f",
+              border: "1px solid rgba(255,255,255,0.18)",
+              borderRadius: "10px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: "36px",
+              color: "rgba(255,255,255,0.7)",
+              animation: "card-spin 1.1s cubic-bezier(.45,.05,.55,.95) infinite",
+              boxShadow: "0 0 40px rgba(255,255,255,0.04), inset 0 1px 0 rgba(255,255,255,0.08)",
+            }}
+            aria-hidden="true"
+          >
+            ♠
+          </div>
+
+          {/* Typewriter text */}
+          <div style={{ textAlign: "center", minHeight: "28px" }}>
+            <p
+              style={{
+                fontFamily: "var(--font-inter, sans-serif)",
+                fontSize: "12px",
+                letterSpacing: "0.22em",
+                color: "#6f6f6f",
+                textTransform: "uppercase",
+              }}
+            >
+              {transitionPhrase}
+              <span
+                style={{
+                  display: "inline-block",
+                  width: "1px",
+                  height: "12px",
+                  background: "#6f6f6f",
+                  marginLeft: "2px",
+                  verticalAlign: "middle",
+                  animation: "blink 0.8s step-end infinite",
+                }}
+              />
+            </p>
+          </div>
+        </div>
+      )}
+
     <main
       style={{
         minHeight: "100vh",
@@ -88,8 +177,37 @@ export default function Home() {
         justifyContent: "center",
         padding: "64px 16px",
         animation: "fade-in 0.5s cubic-bezier(.22,.61,.36,1) both",
+        position: "relative",
       }}
     >
+      {/* ── Audio Toggle ── */}
+      <button
+        onClick={toggleMute}
+        style={{
+          position: "absolute",
+          top: "24px",
+          right: "24px",
+          background: "transparent",
+          border: "1px solid rgba(255,255,255,0.15)",
+          color: "#fff",
+          borderRadius: "50%",
+          width: "44px",
+          height: "44px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          cursor: "pointer",
+          zIndex: 10,
+        }}
+        aria-label={isMuted ? "Unmute Music" : "Mute Music"}
+        title={isMuted ? "Unmute Music" : "Mute Music"}
+      >
+        {isMuted ? (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+        ) : (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+        )}
+      </button>
       {/* ── Hero ── */}
       <div style={{ marginBottom: "48px", textAlign: "center", userSelect: "none" }}>
         {/* Spade icon with B */}
@@ -287,5 +405,6 @@ export default function Home() {
         <span>~10 Minute Games</span>
       </p>
     </main>
+    </>
   );
 }

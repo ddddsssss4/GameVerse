@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import gsap from "gsap";
 import type { Card as CardType } from "@/types/game";
 import { Card } from "./Card";
+import { useAudio } from "@/components/AudioProvider";
 
 export interface BluffRevealEvent {
   wasBluff: boolean;
@@ -25,6 +26,7 @@ export function BluffReveal({ event, onDone }: BluffRevealProps) {
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const dismissedRef = useRef(false);
+  const { playBluffCatch } = useAudio();
 
   const [flippedIndices, setFlippedIndices] = useState<Set<number>>(new Set());
 
@@ -36,6 +38,14 @@ export function BluffReveal({ event, onDone }: BluffRevealProps) {
   }, [onDone]);
 
   useEffect(() => {
+    let audioTimer: ReturnType<typeof setTimeout>;
+    
+    if (event.wasBluff) {
+      audioTimer = setTimeout(() => {
+        playBluffCatch();
+      }, 1300);
+    }
+
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -132,6 +142,7 @@ export function BluffReveal({ event, onDone }: BluffRevealProps) {
 
     return () => {
       tl.kill();
+      if (audioTimer) clearTimeout(audioTimer);
     };
   }, [event.cards]);
 
