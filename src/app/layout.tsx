@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
+import { AudioProvider } from "@/components/AudioProvider";
 import "./globals.css";
 
 const inter = Inter({
@@ -19,6 +20,13 @@ export const metadata: Metadata = {
   title: "Bluff — The Card Game of Lies",
   description:
     "Outsmart your friends in this real-time multiplayer bluffing card game. Play cards, lie about ranks, and call out cheaters.",
+  openGraph: {
+    images: ["/opengraph-image.png"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/opengraph-image.png"],
+  },
 };
 
 export default function RootLayout({
@@ -32,7 +40,11 @@ export default function RootLayout({
         <link rel="icon" href="/favicon.png" type="image/png" />
         <link rel="apple-touch-icon" href="/favicon.png" />
       </head>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <AudioProvider>
+          {children}
+        </AudioProvider>
+      </body>
     </html>
   );
 }
