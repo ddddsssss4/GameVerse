@@ -146,28 +146,35 @@ export class GameRoom extends Server {
     rawName: string,
     playerCount?: number,
   ) {
+    const name = (rawName ?? "").trim().slice(0, 20) || "Anonymous";
+
+    // Re-connecting player: restore their connection flag and state immediately
+    const existing = this.state.players.get(conn.id);
+    if (existing) {
+      existing.name = name;
+      existing.isConnected = true;
+      this.broadcastState();
+      return;
+    }
+
     if (this.state.status !== "waiting") {
       this.sendError(conn, "Game is already in progress");
       return;
     }
 
-    const name = (rawName ?? "").trim().slice(0, 20) || "Anonymous";
-
-    // Re-connecting player: restore their connection flag
-    const existing = this.state.players.get(conn.id);
-    if (existing) {
-      existing.name = name;
-      existing.isConnected = true;
-    } else {
-      const player: ServerPlayer = {
-        id: conn.id,
-        name,
-        hand: [],
-        isConnected: true,
-      };
-      this.state.players.set(conn.id, player);
-      this.state.playerOrder.push(conn.id);
+    if (this.state.playerOrder.length >= this.state.expectedPlayers) {
+      this.sendError(conn, "Room is already filled");
+      return;
     }
+
+    const player: ServerPlayer = {
+      id: conn.id,
+      name,
+      hand: [],
+      isConnected: true,
+    };
+    this.state.players.set(conn.id, player);
+    this.state.playerOrder.push(conn.id);
 
     // First player to join is the host — lock in their chosen player count
     // so every joiner immediately sees the correct expected total.
@@ -257,6 +264,11 @@ export class GameRoom extends Server {
 
     if (!cardIds || cardIds.length === 0) {
       this.sendError(conn, "Must play at least one card");
+      return;
+    }
+
+    if (this.state.lastPlay && claimedRank !== this.state.lastPlay.claimedRank) {
+      this.sendError(conn, `You must play ${this.state.lastPlay.claimedRank}s`);
       return;
     }
 
@@ -353,11 +365,16 @@ export class GameRoom extends Server {
     this.state.lastPlay = null;
 
     // Next turn logic:
-    //   - It WAS a bluff  → caller caught the lie, caller plays next (reward)
-    //   - It was honest   → accused was wrongly challenged, they play next (reward)
+    // User requested that the person who successfully calls the bluff gets the turn.
     const nextPlayerId = wasBluff ? conn.id : playedById;
-    this.state.currentPlayerIndex =
-      this.state.playerOrder.indexOf(nextPlayerId);
+    let nextIndex = this.state.playerOrder.indexOf(nextPlayerId);
+    
+    // Fallback in case of index issues
+    if (nextIndex === -1) {
+      nextIndex = (this.state.currentPlayerIndex + 1) % this.state.playerOrder.length;
+    }
+    
+    this.state.currentPlayerIndex = nextIndex;
 
     this.broadcastState();
 
@@ -476,3 +493,4 @@ export default {
     );
   }
 };
+// Trigger hot reload

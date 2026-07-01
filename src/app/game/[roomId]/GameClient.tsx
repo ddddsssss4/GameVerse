@@ -10,6 +10,7 @@ import { CenterPile } from "@/components/CenterPile";
 import { PlayerHand } from "@/components/PlayerHand";
 import { ClaimDialog } from "@/components/ClaimDialog";
 import { BluffReveal } from "@/components/BluffReveal";
+import { useAudio } from "@/components/AudioProvider";
 import type { PublicPlayer, Rank } from "@/types/game";
 
 interface GameClientProps {
@@ -279,6 +280,59 @@ export default function GameClient({
   initialName,
   playerCount,
 }: GameClientProps) {
+  const gameRoomState = useGameRoom(roomId, initialName, playerCount);
+  const { gameState, myId, error } = gameRoomState;
+
+  const myIndex = useMemo(
+    () => (gameState ? gameState.players.findIndex((p) => p.id === myId) : -1),
+    [gameState, myId],
+  );
+
+  // If there's an error and we aren't a valid player, show a full-screen rejection
+  // and do NOT connect to the video service.
+  if (error && myIndex === -1) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center px-4 animate-fade-in text-center">
+        <div className="panel max-w-sm w-full p-10 flex flex-col items-center gap-6">
+          <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center text-red-500 mb-2">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          </div>
+          <h1 className="text-2xl text-white font-bold" style={{ fontFamily: "var(--font-playfair, serif)" }}>Access Denied</h1>
+          <p className="text-[#bebebe] text-[13px]">{error}</p>
+          <a href="/" className="btn-primary mt-4 w-full" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
+            Back to Home
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  // Still wait for game state to determine if we should proceed
+  if (!gameState) {
+    return <LoadingScreen roomId={roomId} error={error} />;
+  }
+
+  return (
+    <GameClientWithRTK
+      roomId={roomId}
+      initialName={initialName}
+      playerCount={playerCount}
+      gameRoomState={gameRoomState}
+      myIndex={myIndex}
+    />
+  );
+}
+
+function GameClientWithRTK({
+  roomId,
+  initialName,
+  playerCount,
+  gameRoomState,
+  myIndex,
+}: GameClientProps & {
+  gameRoomState: ReturnType<typeof useGameRoom>;
+  myIndex: number;
+}) {
   const { meeting, isReady, error: rtkError } = useRTKRoom(roomId, initialName);
 
   return (
@@ -287,6 +341,8 @@ export default function GameClient({
         roomId={roomId}
         initialName={initialName}
         playerCount={playerCount}
+        gameRoomState={gameRoomState}
+        myIndex={myIndex}
         rtkReady={isReady}
         rtkError={rtkError}
       />
@@ -298,9 +354,16 @@ function GameView({
   roomId,
   initialName,
   playerCount,
+  gameRoomState,
+  myIndex,
   rtkReady,
   rtkError,
-}: GameClientProps & { rtkReady: boolean; rtkError: string | null }) {
+}: GameClientProps & {
+  gameRoomState: ReturnType<typeof useGameRoom>;
+  myIndex: number;
+  rtkReady: boolean;
+  rtkError: string | null;
+}) {
   const {
     gameState,
     myHand,
@@ -315,7 +378,9 @@ function GameView({
     playCards,
     callBluff,
     passPlay,
-  } = useGameRoom(roomId, initialName, playerCount);
+  } = gameRoomState;
+
+  const { setInPlayground, playSelectCard, playPlayCard, isMuted, toggleMute } = useAudio();
 
   const participantList = useRealtimeKitSelector((m) =>
     [...m.participants.joined.values()],
@@ -348,6 +413,10 @@ function GameView({
   }, [gameState?.status, gameState?.removedCardCount, removedToast]);
 
   useEffect(() => {
+    setInPlayground(gameState?.status === "playing" || gameState?.status === "finished");
+  }, [gameState?.status, setInPlayground]);
+
+  useEffect(() => {
     if (lastPileDiscardEvent) {
       setPileDiscardToast(lastPileDiscardEvent.count);
       const t = setTimeout(() => {
@@ -358,10 +427,6 @@ function GameView({
     }
   }, [lastPileDiscardEvent, clearPileDiscardEvent]);
 
-  const myIndex = useMemo(
-    () => (gameState ? gameState.players.findIndex((p) => p.id === myId) : -1),
-    [gameState, myId],
-  );
 
   const isMyTurn = useMemo(
     () =>
@@ -407,6 +472,7 @@ function GameView({
   );
 
   const handleToggleCard = useCallback((id: string) => {
+    playSelectCard();
     setSelectedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -417,25 +483,32 @@ function GameView({
 
   const handlePlayCards = useCallback(() => {
     if (selectedIds.size === 0) return;
-    setShowClaimDialog(true);
-  }, [selectedIds.size]);
+    
+    if (gameState?.lastPlay) {
+      // Pile is not empty, rank is already established. Auto-claim.
+      playPlayCard();
+      playCards(Array.from(selectedIds), gameState.lastPlay.claimedRank);
+      setSelectedIds(new Set());
+    } else {
+      // Pile is empty, player can choose rank.
+      setShowClaimDialog(true);
+    }
+  }, [selectedIds, gameState?.lastPlay, playCards, playPlayCard]);
 
   const handleClaimConfirm = useCallback(
     (rank: Rank) => {
+      playPlayCard();
       playCards(Array.from(selectedIds), rank);
       setSelectedIds(new Set());
       setShowClaimDialog(false);
     },
-    [selectedIds, playCards],
+    [selectedIds, playCards, playPlayCard],
   );
 
   const handleClaimCancel = useCallback(() => {
     setShowClaimDialog(false);
   }, []);
 
-  if (!gameState) {
-    return <LoadingScreen roomId={roomId} error={error} />;
-  }
 
   if (gameState.status === "waiting") {
     const expectedFromServer = gameState.expectedPlayers ?? playerCount;
@@ -481,9 +554,34 @@ function GameView({
             </span>
           )}
         </span>
-        <span className="text-[#454545] text-[11px] tracking-widest uppercase">
-          {gameState.players.length} players
-        </span>
+        <div className="flex items-center gap-4">
+          <span className="text-[#454545] text-[11px] tracking-widest uppercase">
+            {gameState.players.length} players
+          </span>
+          <button
+            onClick={toggleMute}
+            style={{
+              background: "transparent",
+              border: "1px solid rgba(255,255,255,0.15)",
+              color: "#fff",
+              borderRadius: "50%",
+              width: "28px",
+              height: "28px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+            }}
+            aria-label={isMuted ? "Unmute Music" : "Mute Music"}
+            title={isMuted ? "Unmute Music" : "Mute Music"}
+          >
+            {isMuted ? (
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+            ) : (
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+            )}
+          </button>
+        </div>
       </header>
 
       {/* ── Removed-cards toast ── */}
@@ -599,7 +697,9 @@ function GameView({
                   className="btn-primary"
                   style={{ width: 'auto', padding: '0 32px' }}
                 >
-                  Play {selectedIds.size} Card{selectedIds.size !== 1 ? "s" : ""}
+                  {gameState.lastPlay
+                    ? `Play as ${gameState.lastPlay.claimedRank}${selectedIds.size !== 1 ? "s" : ""}`
+                    : `Play ${selectedIds.size} Card${selectedIds.size !== 1 ? "s" : ""}`}
                 </button>
               )}
 
