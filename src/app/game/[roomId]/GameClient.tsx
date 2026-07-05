@@ -11,6 +11,8 @@ import { PlayerHand } from "@/components/PlayerHand";
 import { ClaimDialog } from "@/components/ClaimDialog";
 import { BluffReveal } from "@/components/BluffReveal";
 import { useAudio } from "@/components/AudioProvider";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { Volume2, VolumeX } from "lucide-react";
 import type { PublicPlayer, Rank } from "@/types/game";
 
 interface GameClientProps {
@@ -95,7 +97,7 @@ function LoadingScreen({
           <p className="text-[#6f6f6f] text-[11px] uppercase tracking-[0.2em] mb-1">
             Joining room
           </p>
-          <p className="text-white font-mono font-bold text-lg tracking-widest mb-4">
+          <p className="text-foreground font-mono font-bold text-lg tracking-widest mb-4">
             {roomId}
           </p>
           {error ? (
@@ -103,7 +105,7 @@ function LoadingScreen({
               {error}
             </p>
           ) : (
-            <p className="text-[#454545] text-xs">Connecting…</p>
+            <p className="text-muted text-xs">Connecting…</p>
           )}
         </div>
       </div>
@@ -135,14 +137,14 @@ function WaitingScreen({
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-14 animate-fade-in">
       <div className="mb-10 text-center">
         <h1
-          className="text-5xl font-bold text-white mb-2"
+          className="text-5xl font-bold text-foreground mb-2"
           style={{ fontFamily: "var(--font-playfair, serif)", letterSpacing: "0.08em" }}
         >
           BLUFF
         </h1>
-        <p className="text-[#6f6f6f] text-[11px] tracking-[0.3em] uppercase">
+        <p className="text-muted text-[11px] tracking-[0.3em] uppercase">
           Room&nbsp;
-          <span className="font-mono font-bold text-[#bebebe]">
+          <span className="font-mono font-bold text-foreground">
             {roomId}
           </span>
         </p>
@@ -150,10 +152,10 @@ function WaitingScreen({
 
       <div className="panel p-8 w-full max-w-sm">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-[#bebebe] font-semibold text-[11px] uppercase tracking-widest">
+          <h2 className="text-foreground font-semibold text-[11px] uppercase tracking-widest">
             Players ({players.length}/{playerCount})
           </h2>
-          <span className="text-[#6f6f6f] text-[11px] uppercase tracking-wider">
+          <span className="text-muted text-[11px] uppercase tracking-wider">
             {players.length < playerCount
               ? `Waiting for ${playerCount - players.length} more…`
               : "Ready!"}
@@ -161,9 +163,9 @@ function WaitingScreen({
         </div>
 
         {/* Progress bar */}
-        <div className="w-full h-1 bg-white/10 rounded-full mb-6 overflow-hidden">
+        <div className="w-full h-1 bg-black/10 dark:bg-white/10 rounded-full mb-6 overflow-hidden">
           <div
-            className="h-full bg-white rounded-full transition-all duration-500"
+            className="h-full bg-foreground rounded-full transition-all duration-500"
             style={{ width: `${(players.length / playerCount) * 100}%` }}
             role="progressbar"
             aria-valuenow={players.length}
@@ -176,21 +178,21 @@ function WaitingScreen({
             <li key={p.id} className="flex items-center gap-3">
               <span
                 className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                  p.isConnected ? "bg-white" : "bg-white/20"
+                  p.isConnected ? "bg-foreground" : "bg-foreground/20"
                 }`}
                 aria-hidden="true"
               />
-              <span className="text-white text-[13px] flex-1 truncate">
+              <span className="text-foreground text-[13px] flex-1 truncate">
                 {p.name}
               </span>
               <div className="flex gap-2">
                 {i === 0 && (
-                  <span className="text-[10px] uppercase tracking-wider bg-white/10 text-white px-2 py-1 rounded-sm font-medium">
+                  <span className="text-[10px] uppercase tracking-wider bg-foreground/10 text-foreground px-2 py-1 rounded-sm font-medium">
                     Host
                   </span>
                 )}
                 {p.id === myId && (
-                  <span className="text-[10px] uppercase tracking-wider bg-white text-black px-2 py-1 rounded-sm font-bold">
+                  <span className="text-[10px] uppercase tracking-wider bg-foreground text-background px-2 py-1 rounded-sm font-bold">
                     You
                   </span>
                 )}
@@ -206,8 +208,8 @@ function WaitingScreen({
               key={`empty-${i}`}
               className="flex items-center gap-3 opacity-40"
             >
-              <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-[#2b2b2b]" />
-              <span className="text-[#6f6f6f] text-[13px] italic">Empty seat</span>
+              <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-foreground/20" />
+              <span className="text-muted text-[13px] italic">Empty seat</span>
             </li>
           ))}
         </ul>
@@ -223,15 +225,15 @@ function WaitingScreen({
               : `Need at least 2 players (${players.length}/2)`}
           </button>
         ) : (
-          <p className="text-center text-[#6f6f6f] text-[11px] uppercase tracking-widest py-1">
+          <p className="text-center text-muted text-[11px] uppercase tracking-widest py-1">
             Waiting for host to start…
           </p>
         )}
       </div>
 
-      <p className="mt-8 text-[#6f6f6f] text-[11px] uppercase tracking-widest text-center">
+      <p className="mt-8 text-muted text-[11px] uppercase tracking-widest text-center">
         Share room code:{" "}
-        <span className="font-mono font-bold text-[#bebebe] ml-2">
+        <span className="font-mono font-bold text-foreground ml-2">
           {roomId}
         </span>
       </p>
@@ -273,18 +275,18 @@ function FinishedScreen({
         </div>
 
         {/* Winner label */}
-        <p className="text-[#6f6f6f] text-[11px] uppercase tracking-[0.2em] mb-2">
+        <p className="text-muted text-[11px] uppercase tracking-[0.2em] mb-2">
           {iWon ? "Game Over" : "Winner"}
         </p>
 
         <h1
-          className="text-4xl text-white mb-3 leading-tight"
+          className="text-4xl text-foreground mb-3 leading-tight"
           style={{ fontFamily: "var(--font-playfair, serif)" }}
         >
           {iWon ? "You Win." : `${winner ?? "Someone"} Wins.`}
         </h1>
 
-        <p className="text-[#6f6f6f] mb-10 text-[13px] leading-relaxed">
+        <p className="text-muted mb-10 text-[13px] leading-relaxed">
           {iWon
             ? "You played every card without getting caught. Unbeatable."
             : `${winner ?? "They"} got rid of every card. The table bows.`}
@@ -301,7 +303,7 @@ function FinishedScreen({
           </button>
           <a
             href="/"
-            className="block text-center text-[#6f6f6f] text-[11px] uppercase tracking-widest hover:text-white transition-colors py-2"
+            className="block text-center text-muted text-[11px] uppercase tracking-widest hover:text-foreground transition-colors py-2"
           >
             Leave Room
           </a>
@@ -335,7 +337,7 @@ export default function GameClient({
           <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center text-red-500 mb-2">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
           </div>
-          <h1 className="text-2xl text-white font-bold" style={{ fontFamily: "var(--font-playfair, serif)" }}>Access Denied</h1>
+          <h1 className="text-2xl text-foreground font-bold" style={{ fontFamily: "var(--font-playfair, serif)" }}>Access Denied</h1>
           <p className="text-[#bebebe] text-[13px]">{error}</p>
           <a href="/" className="btn-primary mt-4 w-full" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
             Back to Home
@@ -577,14 +579,14 @@ function GameView({
     <div className="min-h-screen flex flex-col relative overflow-hidden animate-fade-in">
       {/* ── Header ── */}
       <header className="flex items-center justify-between px-6 py-4 border-b border-white/5 shrink-0">
-        <span className="text-[#6f6f6f] text-[11px] font-mono tracking-widest uppercase">
-          {roomId}
+        <span className="text-muted text-[11px] font-mono tracking-widest uppercase">
+          Room {roomId}
         </span>
         <span className="text-[11px] font-medium tracking-widest uppercase">
           {isMyTurn ? (
-            <span className="text-white animate-pulse">Your Turn</span>
+            <span className="text-foreground animate-pulse">Your Turn</span>
           ) : (
-            <span className="text-[#6f6f6f]">
+            <span className="text-muted">
               {currentPlayer?.name ?? "?"}&apos;s Turn
             </span>
           )}
@@ -593,27 +595,17 @@ function GameView({
           <span className="text-[#454545] text-[11px] tracking-widest uppercase">
             {gameState.players.length} players
           </span>
+          <ThemeToggle />
           <button
             onClick={toggleMute}
-            style={{
-              background: "transparent",
-              border: "1px solid rgba(255,255,255,0.15)",
-              color: "#fff",
-              borderRadius: "50%",
-              width: "28px",
-              height: "28px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
-            }}
+            className="w-8 h-8 rounded-full flex items-center justify-center transition-colors border border-border hover:border-border-hover hover:bg-[rgba(255,255,255,0.03)] text-foreground/80 hover:text-foreground"
             aria-label={isMuted ? "Unmute Music" : "Mute Music"}
             title={isMuted ? "Unmute Music" : "Mute Music"}
           >
             {isMuted ? (
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+              <VolumeX className="w-4 h-4 transition-opacity" />
             ) : (
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+              <Volume2 className="w-4 h-4 transition-opacity" />
             )}
           </button>
         </div>
@@ -624,7 +616,7 @@ function GameView({
         <div
           role="status"
           aria-live="polite"
-          className="absolute top-16 left-1/2 -translate-x-1/2 z-40 panel px-6 py-3 rounded-xl text-white text-[13px] max-w-xs w-full text-center"
+          className="absolute top-16 left-1/2 -translate-x-1/2 z-40 panel px-6 py-3 rounded-xl text-foreground text-[13px] max-w-xs w-full text-center"
         >
           ♠ {removedToast} card{removedToast !== 1 ? "s were" : " was"} quietly
           removed to balance the deck.
@@ -636,7 +628,7 @@ function GameView({
         <div
           role="status"
           aria-live="polite"
-          className="absolute top-16 left-1/2 -translate-x-1/2 z-40 panel px-6 py-3 rounded-xl text-white text-[13px] max-w-xs w-full text-center"
+          className="absolute top-16 left-1/2 -translate-x-1/2 z-40 panel px-6 py-3 rounded-xl text-foreground text-[13px] max-w-xs w-full text-center"
         >
           ✦ {pileDiscardToast} card{pileDiscardToast !== 1 ? "s" : ""} discarded — everyone passed.
         </div>
@@ -718,7 +710,7 @@ function GameView({
             )}
 
             {isMyTurn && selectedIds.size === 0 && (
-              <p className="text-[#6f6f6f] text-[11px] uppercase tracking-widest text-center">
+              <p className="text-muted text-[11px] uppercase tracking-widest text-center">
                 {gameState.lastPlay
                   ? "Select cards to play on top"
                   : "Select cards from hand"}
