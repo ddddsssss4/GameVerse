@@ -3,7 +3,7 @@
 import type { Card as CardType } from "@/types/game"
 import { Card } from "./Card"
 
-import { useRef, useState, MouseEvent as ReactMouseEvent } from "react"
+import { useRef, useState, useEffect, MouseEvent as ReactMouseEvent } from "react"
 
 export interface PlayerHandProps {
   cards: CardType[]
@@ -23,6 +23,15 @@ export function PlayerHand({
   const [startX, setStartX] = useState(0);
   const [scrollLeft, setScrollLeft] = useState(0);
   const [dragged, setDragged] = useState(false);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      const { scrollWidth, clientWidth } = scrollRef.current;
+      if (scrollWidth > clientWidth) {
+        scrollRef.current.scrollLeft = (scrollWidth - clientWidth) / 2;
+      }
+    }
+  }, [cards.length]);
 
   const handleMouseDown = (e: ReactMouseEvent) => {
     if (!scrollRef.current) return;
