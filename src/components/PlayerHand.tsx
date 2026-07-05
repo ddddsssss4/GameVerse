@@ -3,6 +3,8 @@
 import type { Card as CardType } from "@/types/game"
 import { Card } from "./Card"
 
+import { useRef, useState, MouseEvent as ReactMouseEvent } from "react"
+
 export interface PlayerHandProps {
   cards: CardType[]
   selectedIds: Set<string>
@@ -16,10 +18,43 @@ export function PlayerHand({
   onToggle,
   disabled = false,
 }: PlayerHandProps) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [startX, setStartX] = useState(0);
+  const [scrollLeft, setScrollLeft] = useState(0);
+  const [dragged, setDragged] = useState(false);
+
+  const handleMouseDown = (e: ReactMouseEvent) => {
+    if (!scrollRef.current) return;
+    setIsDragging(true);
+    setDragged(false);
+    setStartX(e.pageX - scrollRef.current.offsetLeft);
+    setScrollLeft(scrollRef.current.scrollLeft);
+  };
+
+  const handleMouseLeave = () => {
+    setIsDragging(false);
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  const handleMouseMove = (e: ReactMouseEvent) => {
+    if (!isDragging || !scrollRef.current) return;
+    e.preventDefault();
+    const x = e.pageX - scrollRef.current.offsetLeft;
+    const walk = (x - startX) * 2; // scroll-fast
+    if (Math.abs(walk) > 5) {
+      setDragged(true);
+    }
+    scrollRef.current.scrollLeft = scrollLeft - walk;
+  };
+
   return (
     <div className="w-full flex flex-col items-center">
       {/* Label */}
-      <p className="text-[#6f6f6f] text-[11px] uppercase tracking-widest mb-2 text-center">
+      <p className="text-muted text-[11px] uppercase tracking-widest mb-2 text-center">
         Your hand ({cards.length} card{cards.length !== 1 ? "s" : ""})
         {disabled && (
           <span className="ml-2 text-[#454545]">· Waiting for turn</span>
@@ -28,9 +63,14 @@ export function PlayerHand({
 
       {/* Cards row (fanned out & glidable) */}
       <div
+        ref={scrollRef}
+        onMouseDown={handleMouseDown}
+        onMouseLeave={handleMouseLeave}
+        onMouseUp={handleMouseUp}
+        onMouseMove={handleMouseMove}
         role="group"
         aria-label={`Your hand — ${cards.length} cards`}
-        className="w-full overflow-x-auto overflow-y-visible px-8 custom-scrollbar relative"
+        className={`w-full overflow-x-auto overflow-y-visible px-8 custom-scrollbar relative ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
         style={{ perspective: "1000px" }}
       >
         <div 
@@ -68,7 +108,11 @@ export function PlayerHand({
                   <Card
                     card={card}
                     selected={isSelected}
-                    onClick={() => onToggle(card.id)}
+                    onClick={() => {
+                      if (!dragged) {
+                        onToggle(card.id);
+                      }
+                    }}
                     disabled={disabled}
                     size="md"
                   />
@@ -81,10 +125,10 @@ export function PlayerHand({
 
       {/* Selection hint */}
       {!disabled && cards.length > 0 && (
-        <p className="text-[#6f6f6f] text-[11px] mt-2 text-center uppercase tracking-widest h-4">
+        <p className="text-muted text-[11px] mt-2 text-center uppercase tracking-widest h-4">
           {selectedIds.size === 0
             ? "Tap cards to select"
-            : <span className="text-white">{selectedIds.size} card{selectedIds.size !== 1 ? "s" : ""} selected</span>}
+            : <span className="text-foreground">{selectedIds.size} card{selectedIds.size !== 1 ? "s" : ""} selected</span>}
         </p>
       )}
     </div>
