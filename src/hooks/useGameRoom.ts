@@ -128,9 +128,22 @@ export function useGameRoom(
             setGameState(msg.state);
             break;
 
-          case "YOUR_HAND":
-            setMyHand(msg.cards);
+          case "YOUR_HAND": {
+            const RANK_VALUES: Record<Rank, number> = {
+              "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8, "9": 9, "10": 10,
+              "J": 11, "Q": 12, "K": 13, "A": 14
+            };
+            const SUIT_VALUES: Record<string, number> = {
+              "spades": 4, "hearts": 3, "diamonds": 2, "clubs": 1
+            };
+            const sortedCards = [...msg.cards].sort((a, b) => {
+              const rankDiff = RANK_VALUES[a.rank] - RANK_VALUES[b.rank];
+              if (rankDiff !== 0) return rankDiff;
+              return SUIT_VALUES[a.suit] - SUIT_VALUES[b.suit];
+            });
+            setMyHand(sortedCards);
             break;
+          }
 
           case "BLUFF_RESOLVED":
             setLastBluffEvent({
